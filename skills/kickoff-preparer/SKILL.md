@@ -29,7 +29,7 @@ Ne garde que ces cinq informations : ni mail, ni téléphone, ni évaluation d'u
 1. Crée un Google Sheet vide « Kickoff 2027 : projets » dans le dossier du kickoff (Drive, `create_file`), ou utilise celui qu'on te donne.
 2. Crée de la même façon un second Sheet, **privé**, « Kickoff 2027 : réponses Tally ». Il ne doit pas être partagé avec les participants.
 3. Prépare le script `assets/kickoff.gs` : remplis `REPONSES_ID` avec l'identifiant du Sheet privé, et `DOSSIER_ID` si le Sheet n'est pas dans le bon dossier. Donne le script complet, prêt à coller.
-4. La personne ouvre le Sheet central, puis **Extensions > Apps Script**, remplace le contenu par le script, enregistre, choisit `installer` et clique sur **Exécuter**. Google lui demande une autorisation : c'est à elle de l'accepter.
+4. La personne ouvre le Sheet central, puis **Extensions > Apps Script**, remplace le contenu par le script, enregistre, choisit `installer` et clique sur **Exécuter**. Google lui demande une autorisation (Sheets, Drive et Docs, pour reprendre les corrections des fiches résultat) : c'est à elle de l'accepter.
 5. Vérifie : les onglets `Participants`, `Sujets`, `Projets` et `Remontées` existent, et le dossier contient `Projets`, `Copies`, `Galerie` et `config-kickoff.json`.
 6. Remplis `Participants` à partir de l'étape 1 (Google Sheets, `update_values`), puis relis l'onglet.
 

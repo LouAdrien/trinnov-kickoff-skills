@@ -3,7 +3,8 @@
  *
  * À coller une seule fois dans le Sheet : Extensions > Apps Script, puis exécuter « installer ».
  * Il crée les onglets, les listes de choix, les numéros automatiques et les dossiers Drive.
- * Ensuite, toutes les 10 minutes, il range les réponses Tally dans « Sujets »
+ * Ensuite, toutes les 10 minutes, il range les réponses Tally dans « Sujets »,
+ * reprend les corrections faites dans les fiches résultat (Google Docs)
  * et écrit une copie complète des données dans le dossier « Copies ».
  *
  * Il ne supprime jamais rien. On peut relancer « installer » sans perdre de données.
@@ -26,7 +27,7 @@ var COLONNES = {
     'données', 'proposé par', 'équipe', 'table', 'votes', 'choisi', 'source'],
   'Projets': ['numéro', 'clé', 'table', 'binôme', 'appui R&D', 'sujet', 'titre', 'statut', 'point 14h30',
     'phrase de résultat', 'type', 'état', 'gain', 'avant → après', 'retour du testeur', 'retour du groupe',
-    'suite', 'responsable', 'première action', 'dossier', 'fiche', 'prototype', 'coup de cœur'],
+    'suite', 'responsable', 'première action', 'dossier', 'fiche sujet', 'prototype', 'coup de cœur', 'fiche résultat'],
   'Remontées': ['clé', 'projet', 'table', 'moment', 'type', 'contenu', 'réponse souhaitée', 'prénom']
 };
 
@@ -47,6 +48,21 @@ var CHOIX = {
 
 // Lettre du numéro automatique. Le numéro vient de la place de la ligne : ligne 2 = 001.
 var PREFIXES = { 'Sujets': 'S', 'Projets': 'P' };
+
+// Fiche résultat : début de l'intitulé de chaque ligne du tableau (FR puis EN), pour chaque colonne de « Projets ».
+var FICHE_RESULTAT = {
+  'phrase de résultat': ['phrase de résultat', 'result in one line'],
+  'type': ['type'],
+  'état': ['état', 'status'],
+  'gain': ['gain'],
+  'avant → après': ['avant → après', 'before → after'],
+  'retour du testeur': ['retour du testeur', 'tester feedback'],
+  'retour du groupe': ['retour du groupe', 'group feedback'],
+  'suite': ['suite', 'next step'],
+  'responsable': ['responsable', 'owner'],
+  'première action': ['première action', 'first action'],
+  'prototype': ['lien du prototype', 'prototype link']
+};
 
 // Pour chaque colonne de « Sujets », des mots à chercher dans les questions du formulaire Tally (FR puis EN).
 var QUESTIONS = {
@@ -161,8 +177,95 @@ function importerSujets() {
   }
 }
 
+/**
+ * Aligne « Projets » sur les fiches résultat. La fiche fait foi : une correction dans le Google Doc
+ * arrive dans le Sheet. Une case vide de la fiche reçoit ce que le Sheet contient déjà.
+ * Renvoie le nombre de cases changées.
+ */
+function synchroniserFiches() {
+  var classeur = SpreadsheetApp.getActiveSpreadsheet();
+  var feuille = classeur.getSheetByName('Projets');
+  if (!feuille || feuille.getLastRow() < 2) return 0;
+  var verrou = LockService.getDocumentLock();
+  if (!verrou.tryLock(20000)) return 0;
+  var changements = 0;
+  try {
+    var valeurs = feuille.getDataRange().getDisplayValues();
+    var dossiers = sousDossier_(dossierRacine_(classeur), 'Projets').getFolders();
+    while (dossiers.hasNext()) {
+      var dossier = dossiers.next();
+      var numero = (dossier.getName().match(/^P\d{3,}/) || [])[0];
+      var fiche = numero && ficheResultat_(dossier);
+      if (!fiche) continue;
+      for (var i = 1; i < valeurs.length; i++) {
+        if (valeurs[i][0] !== numero || !valeurs[i][1]) continue;
+        // Une fiche illisible ne doit pas bloquer les autres.
+        try { changements += alignerFiche_(feuille, i + 1, valeurs[i], fiche); } catch (e) { Logger.log(numero + ' : ' + e.message); }
+        break;
+      }
+    }
+  } finally {
+    verrou.releaseLock();
+  }
+  return changements;
+}
+
+/** La fiche résultat la plus récente du dossier, ou null. */
+function ficheResultat_(dossier) {
+  var fichiers = dossier.getFiles(), choisie = null;
+  while (fichiers.hasNext()) {
+    var f = fichiers.next();
+    if (f.getMimeType() !== 'application/vnd.google-apps.document' || cleTexte_(f.getName()).indexOf('fiche resultat') === -1) continue;
+    if (!choisie || f.getLastUpdated() > choisie.getLastUpdated()) choisie = f;
+  }
+  return choisie;
+}
+
+function alignerFiche_(feuille, ligne, valeurs, fiche) {
+  var changements = 0, vues = {}, ficheModifiee = false;
+  function place(colonne) { return COLONNES['Projets'].indexOf(colonne); }
+  function ecrire(colonne, valeur) { feuille.getRange(ligne, place(colonne) + 1).setValues([[valeur]]); changements++; }
+  if (valeurs[place('fiche résultat')] !== fiche.getUrl()) ecrire('fiche résultat', fiche.getUrl());
+  var doc = DocumentApp.openById(fiche.getId());
+  doc.getBody().getTables().forEach(function (tableau) {
+    for (var r = 0; r < tableau.getNumRows(); r++) {
+      var rangee = tableau.getRow(r);
+      if (rangee.getNumCells() < 2) continue;
+      var colonne = colonneDeFiche_(rangee.getCell(0).getText());
+      if (!colonne || vues[colonne]) continue;
+      vues[colonne] = true;
+      var texte = rangee.getCell(1).getText().trim(), dansSheet = valeurs[place(colonne)] || '';
+      if (/^(\[?(…|\.\.\.)\]?|a completer)?$/.test(cleTexte_(texte))) {
+        if (dansSheet) { rangee.getCell(1).setText(dansSheet); ficheModifiee = true; changements++; }
+        continue;
+      }
+      var valeur = choixReconnu_(colonne, texte);
+      if (valeur !== null && valeur !== dansSheet) ecrire(colonne, valeur);
+    }
+  });
+  if (ficheModifiee) doc.saveAndClose();
+  return changements;
+}
+
+function colonneDeFiche_(intitule) {
+  var x = cleTexte_(intitule);
+  return Object.keys(FICHE_RESULTAT).filter(function (colonne) {
+    return FICHE_RESULTAT[colonne].some(function (debut) { return x.indexOf(cleTexte_(debut)) === 0; });
+  })[0];
+}
+
+/** « temps (time) » devient « temps ». Un choix inconnu renvoie null : le Sheet garde sa valeur. */
+function choixReconnu_(colonne, texte) {
+  var choix = CHOIX['Projets'][colonne];
+  if (!choix) return texte;
+  function net(t) { return cleTexte_(t).replace(/’/g, "'"); }
+  var trouve = choix.filter(function (c) { return net(texte).indexOf(net(c)) === 0; })[0];
+  return trouve === undefined ? null : trouve;
+}
+
 /** Écrit toutes les données, et la liste des fichiers de chaque projet, dans Copies/donnees.json. */
 function exporter() {
+  try { synchroniserFiches(); } catch (e) { Logger.log('Fiches résultat : ' + e.message); } // la copie passe avant tout
   var classeur = SpreadsheetApp.getActiveSpreadsheet();
   var racine = dossierRacine_(classeur);
   var donnees = { genere_le: new Date().toISOString(), fichiers: {} };

@@ -78,7 +78,7 @@ def detail(copie, p):
             balise = "video" if m["genre"] == "vidéo" else "audio"
             autres += f'<{balise} controls preload="metadata" src="{en_ligne(copie, m)}"></{balise}>'
     liens = "".join(f'<a href="{e(lien_sur(p.get(c)))}" target="_blank" rel="noopener">{nom}</a>'
-                    for c, nom in (("prototype", "Ouvrir le prototype"), ("fiche", "Lire la fiche"), ("dossier", "Dossier du projet")) if lien_sur(p.get(c)))
+                    for c, nom in (("prototype", "Ouvrir le prototype"), ("fiche résultat", "Lire la fiche résultat"), ("fiche sujet", "Fiche sujet"), ("dossier", "Dossier du projet")) if lien_sur(p.get(c)))
     mot = re.sub(r"\s*\(d.accord pour la cl[oô]ture\)", "", p.get("coup de cœur", ""), flags=re.I)
     coeur = f'<p class="coeur">❤️ {e(mot)}</p>' if mot else ""
     aa = avant_apres(p)

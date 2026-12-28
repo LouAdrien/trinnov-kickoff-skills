@@ -122,6 +122,16 @@ class Coherence(unittest.TestCase):
     def colonnes(self, onglet):
         return re.findall(r"'([^']+)'", re.search(rf"'{onglet}': \[(.*?)\]", self.gs, re.S).group(1))
 
+    def test_modele_de_la_fiche_resultat(self):
+        """Chaque ligne du modèle, en français et en anglais, est reconnue par le script du Sheet."""
+        gs = (RACINE / "skills/kickoff-preparer/assets/kickoff.gs").read_text(encoding="utf-8")
+        bloc = re.search(r"FICHE_RESULTAT = \{(.*?)\n\};", gs, re.S).group(1)
+        fr, en = zip(*[(re.findall(r"'([^']+)'", l.split(":", 1)[1]) * 2)[:2] for l in bloc.strip().splitlines()])
+        md = (RACINE / "skills/kickoff-atelier/references/fiches.md").read_text(encoding="utf-8")
+        self.assertEqual([x.lower() for x in re.findall(r"<tr><td><b>([^<]+)</b>", md)], list(fr))
+        anglais = re.search(r"en anglais : (Result in one line.*?)\. Les choix", md).group(1)
+        self.assertEqual([x.lower().strip() for x in anglais.split("·")], list(en))
+
     def test_colonnes_de_la_regle(self):
         for onglet in ("Projets", "Sujets", "Remontées"):
             ligne = re.search(rf"^\*\*{onglet}\*\* : (.+)$", self.regle, re.M).group(1)

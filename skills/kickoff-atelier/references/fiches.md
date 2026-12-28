@@ -18,11 +18,38 @@ Envoie ce HTML à Drive (`create_file`, `contentMimeType: "text/html"`, `parentI
 
 Titres en anglais, si le binôme travaille en anglais : The problem, and for whom · Real example · What we want to show at 3:10 pm · How we will know it works · How it works today · What we leave out · Data.
 
-## Fiche résultat (dans la ligne du projet)
+## Fiche résultat (Google Doc, dans le dossier du projet)
 
-Le résultat n'a pas de document à part : ses champs sont courts et vivent dans l'onglet `Projets`, colonnes J à S et V. La galerie les lit directement. Une information n'est écrite qu'à un seul endroit.
+Même méthode que la fiche sujet. Le document s'appelle **toujours** `P007 - fiche résultat`, et chaque réponse reste dans son tableau : c'est ainsi que le Sheet la retrouve.
 
-Avant d'enregistrer, montre-la ainsi :
+```html
+<h1>[P007] · [titre]</h1>
+<p><b>Table</b> [3] · <b>Binôme</b> [Camille et Noa] · <b>Appui R&amp;D</b> [Sacha]</p>
+<table>
+<tr><td><b>Phrase de résultat</b></td><td>[…]</td></tr>
+<tr><td><b>Type</b> (skill, artefact, Lovable ou app locale)</td><td>[skill]</td></tr>
+<tr><td><b>État</b> (marche, en partie ou bloqué)</td><td>[marche]</td></tr>
+<tr><td><b>Gain</b> (temps, mieux ou nouveau)</td><td>[temps]</td></tr>
+<tr><td><b>Avant → après</b></td><td>[45 min → 10 min (estimé)]</td></tr>
+<tr><td><b>Retour du testeur</b></td><td>[…]</td></tr>
+<tr><td><b>Retour du groupe</b> : que faut-il pour l'utiliser en vrai ?</td><td></td></tr>
+<tr><td><b>Suite</b> (je l’utilise dès demain, à améliorer, à partager ou on arrête)</td><td>[je l’utilise dès demain]</td></tr>
+<tr><td><b>Responsable</b></td><td>[Camille]</td></tr>
+<tr><td><b>Première action</b></td><td>[…]</td></tr>
+<tr><td><b>Lien du prototype</b></td><td>[lien, ou vide]</td></tr>
+</table>
+<p>Vous pouvez corriger ce document à tout moment. Gardez la colonne de gauche telle quelle.</p>
+```
+
+- Laisse `Retour du groupe` vide : il se remplit à 15 h 20.
+- Une réponse inconnue s'écrit « à compléter ».
+- Pour les choix, écris d'abord la valeur exacte en français. Une précision peut suivre : `on arrête (les données ne sont pas accessibles)`.
+
+Intitulés en anglais, si le binôme travaille en anglais : Result in one line · Type · Status · Gain · Before → after · Tester feedback · Group feedback · Next step · Owner · First action · Prototype link. Les choix restent en français, avec la traduction derrière : `temps (time)`.
+
+Dans le Sheet, les mêmes réponses vont dans les colonnes J à S et V, et le lien de la fiche dans la colonne X. Pour les choix, seulement la valeur exacte.
+
+Avant d'enregistrer, montre la fiche ainsi :
 
 > **P007 · Comptes rendus en dix minutes** (table 3, Camille et Noa)
 > **Résultat :** Nos notes de réunion deviennent un compte rendu propre, avec les actions.

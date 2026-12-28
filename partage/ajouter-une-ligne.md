@@ -46,7 +46,7 @@ Si `appendCells` est refusé : lis la colonne B jusqu'au bout, écris sur la pre
 
 ## Les colonnes, dans l'ordre
 
-**Projets** : A `numéro` · B `clé` · C `table` · D `binôme` · E `appui R&D` · F `sujet` · G `titre` · H `statut` · I `point 14h30` · J `phrase de résultat` · K `type` · L `état` · M `gain` · N `avant → après` · O `retour du testeur` · P `retour du groupe` · Q `suite` · R `responsable` · S `première action` · T `dossier` · U `fiche` · V `prototype` · W `coup de cœur`
+**Projets** : A `numéro` · B `clé` · C `table` · D `binôme` · E `appui R&D` · F `sujet` · G `titre` · H `statut` · I `point 14h30` · J `phrase de résultat` · K `type` · L `état` · M `gain` · N `avant → après` · O `retour du testeur` · P `retour du groupe` · Q `suite` · R `responsable` · S `première action` · T `dossier` · U `fiche sujet` · V `prototype` · W `coup de cœur` · X `fiche résultat`
 
 **Sujets** : A `numéro` · B `clé` · C `titre` · D `type` · E `situation` · F `fréquence et temps perdu` · G `ce qui serait mieux` · H `données` · I `proposé par` · J `équipe` · K `table` · L `votes` · M `choisi` · N `source`
 

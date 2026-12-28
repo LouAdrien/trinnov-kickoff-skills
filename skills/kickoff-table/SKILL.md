@@ -51,6 +51,7 @@ Une personne du projet 1 va au 2, une du 2 va au 3, une du 3 va au 1. L'autre re
 ## 15 h 10 à 15 h 45 : finir proprement
 
 - À 15 h 15, liste ce qui manque par projet : phrase de résultat, gain, avant → après, suite, responsable, première action. Regarde aussi, si Drive est disponible, si une capture est dans le dossier.
+- Une correction se fait dans la **fiche résultat** (Google Doc) du projet, pas dans le Sheet : il suit tout seul, en dix minutes au plus.
 - Demande un **coup de cœur** : un ou deux projets, avec une raison en une phrase. Écris-la dans `coup de cœur`, précédée du prénom de l'animateur.
 - Demande au binôme s'il est d'accord pour être montré en clôture. Ajoute « (d'accord pour la clôture) » si oui.
 

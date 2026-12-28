@@ -37,7 +37,7 @@ function fauxGoogle({ reponses = [], maintenant } = {}) {
   }
   let id = 0;
   const iter = a => { let i = 0; return { hasNext: () => i < a.length, next: () => a[i++] }; };
-  class Fichier { constructor(n, c, t) { Object.assign(this, { n, c, t, id: 'f' + ++id }); } getId() { return this.id; } getName() { return this.n; } getMimeType() { return this.t; } getSize() { return this.c.length; } getUrl() { return 'https://drive/' + this.id; } setContent(c) { this.c = c; } }
+  class Fichier { constructor(n, c, t) { Object.assign(this, { n, c, t, id: 'f' + ++id }); } getId() { return this.id; } getName() { return this.n; } getMimeType() { return this.t; } getSize() { return this.c.length; } getLastUpdated() { return this.maj || 0; } getUrl() { return 'https://drive/' + this.id; } setContent(c) { this.c = c; } }
   class Dossier {
     constructor(n) { this.n = n; this.id = 'd' + ++id; this.d = []; this.f = []; }
     getId() { return this.id; } getName() { return this.n; } getUrl() { return 'https://drive/' + this.id; }
@@ -45,7 +45,7 @@ function fauxGoogle({ reponses = [], maintenant } = {}) {
     getFoldersByName(n) { return iter(this.d.filter(x => x.n === n)); } getFilesByName(n) { return iter(this.f.filter(x => x.n === n)); }
     createFolder(n) { const x = new Dossier(n); this.d.push(x); return x; } createFile(n, c, t) { const x = new Fichier(n, c, t); this.f.push(x); return x; }
   }
-  const racine = new Dossier('Kickoff'), feuilles = {}, declencheurs = [];
+  const racine = new Dossier('Kickoff'), feuilles = {}, declencheurs = [], documents = {};
   const classeur = { getSheetByName: n => feuilles[n] || null, insertSheet: n => (feuilles[n] = new Feuille(n)), getId: () => 'sheet1', getUrl: () => 'https://sheet' };
   const tally = new Feuille('Tally'); tally.c = reponses;
   const regle = () => { const x = { requireValueInList: l => { x.liste = l; return x; }, setAllowInvalid: () => x, build: () => x }; return x; };
@@ -54,12 +54,21 @@ function fauxGoogle({ reponses = [], maintenant } = {}) {
     Date: FausseDate, JSON, Logger: { log() {} },
     SpreadsheetApp: { getActiveSpreadsheet: () => classeur, openById: () => ({ getSheets: () => [tally] }), newDataValidation: regle, ProtectionType: { RANGE: 1 } },
     DriveApp: { getFileById: () => ({ getParents: () => iter([racine]) }), getFolderById: () => racine, getRootFolder: () => racine },
+    DocumentApp: { openById: i => documents[i] },
     LockService: { getDocumentLock: () => ({ tryLock: () => true, releaseLock() {} }) },
     ScriptApp: { getProjectTriggers: () => declencheurs, newTrigger: h => ({ timeBased: () => ({ everyMinutes: m => ({ create: () => declencheurs.push({ m, getHandlerFunction: () => h }) }) }) }) },
   });
   vm.runInContext(code, g);
   g.REGLAGES.REPONSES_ID = 'tally';
-  return { g, feuilles, racine, declencheurs, tally };
+  // Un Google Doc réduit à son tableau : [[intitulé, réponse], …]
+  const creerDoc = (dossier, nom, lignes, maj = 1) => {
+    const f = dossier.createFile(nom, '', 'application/vnd.google-apps.document'); f.maj = maj;
+    const cellule = (l, k) => ({ getText: () => lignes[l][k], setText: v => { lignes[l][k] = v; } });
+    const tableau = { getNumRows: () => lignes.length, getRow: l => ({ getNumCells: () => lignes[l].length, getCell: k => cellule(l, k) }) };
+    documents[f.id] = { getBody: () => ({ getTables: () => [tableau] }), saveAndClose() {}, lignes };
+    return documents[f.id];
+  };
+  return { g, feuilles, racine, declencheurs, tally, creerDoc, documents };
 }
 const REPONSES = [
   ['Submission ID', 'Respondent ID', 'Submitted at', 'Prénom', 'Équipe', 'Irritant ou opportunité ?', 'Titre, en une ligne', 'Situation concrète', 'Fréquence et temps perdu', 'Qu\'est-ce qui serait mieux ?', 'Données disponibles et autorisées ?', 'Aujourd\'hui, à quelle fréquence utilisez-vous l\'IA au travail ?', 'À quel point êtes-vous à l\'aise avec l\'IA ?'],
@@ -132,6 +141,48 @@ test('la copie liste les fichiers de chaque projet et garde le même fichier', (
   const d = JSON.parse(racine.d[1].f[0].c);
   assert.equal(d.Projets[0]['numéro'], 'P001');
   assert.equal(d.fichiers.P001[0].nom, 'capture.png');
+});
+
+const projet = (o) => ['numéro', 'clé', 'table', 'binôme', 'appui R&D', 'sujet', 'titre', 'statut', 'point 14h30', 'phrase de résultat', 'type', 'état', 'gain',
+  'avant → après', 'retour du testeur', 'retour du groupe', 'suite', 'responsable', 'première action', 'dossier', 'fiche sujet', 'prototype', 'coup de cœur', 'fiche résultat']
+  .map(c => c === 'numéro' ? '=ROW()-1' : o[c] || '');
+
+test('la fiche résultat fait foi : une correction dans le Google Doc arrive dans le Sheet', () => {
+  const { g, feuilles, racine, creerDoc } = fauxGoogle();
+  g.installer();
+  feuilles['Projets'].c.push(projet({ clé: 'T3-A', statut: 'terminé', gain: 'temps', 'phrase de résultat': 'Ancienne phrase', responsable: 'Noa', 'retour du groupe': 'Un accès au dossier' }));
+  const d = racine.d[0].createFolder('P001 - Comptes rendus');
+  creerDoc(d, 'P001 - fiche sujet', [['Phrase de résultat', 'ne pas lire ici']], 9);
+  const doc = creerDoc(d, 'P001 - fiche résultat', [['Phrase de résultat', 'Nouvelle phrase'], ['Gain (temps, mieux ou nouveau)', 'Mieux, et plus clair'],
+    ['Suite (je l’utilise dès demain, …)', "je l'utilise dès demain"], ['Responsable', 'à compléter'], ['Retour du groupe : que faut-il ?', ''], ['Une ligne ajoutée', 'libre'], ['seule']]);
+  g.exporter();
+  const p = JSON.parse(racine.d[1].f[0].c).Projets[0];
+  assert.equal(p['phrase de résultat'], 'Nouvelle phrase');
+  assert.equal(p.gain, 'mieux');
+  assert.equal(p.suite, 'je l’utilise dès demain');
+  assert.equal(p.responsable, 'Noa');                        // « à compléter » n'efface pas le Sheet
+  assert.equal(doc.lignes[4][1], 'Un accès au dossier');     // la case vide de la fiche se remplit
+  assert.match(p['fiche résultat'], /^https:/);
+  assert.equal(p.statut, 'terminé');
+  assert.equal(g.synchroniserFiches(), 0);                   // rien à refaire au passage suivant
+});
+
+test('fiche en anglais, choix inconnu, fiche illisible : le reste continue', () => {
+  const { g, feuilles, racine, creerDoc, documents } = fauxGoogle();
+  g.installer();
+  feuilles['Projets'].c.push(projet({ clé: 'T6-A' }), projet({ clé: 'T6-B', gain: 'nouveau' }), projet({ clé: 'T6-C' }));
+  const [a, b, c] = ['P001 - A', 'P002 - B', 'P003 - C'].map(n => racine.d[0].createFolder(n));
+  creerDoc(a, 'P001 - fiche résultat', [['Result in one line', 'x']]);
+  documents[a.f[0].id] = null;                               // Google refuse de l'ouvrir
+  creerDoc(b, 'P002 - fiche résultat', [['Gain', 'argent'], ['Status', 'en partie (partial)']]);
+  creerDoc(c, 'P003 - fiche résultat', [['Gain', 'temps']], 1);
+  creerDoc(c, 'P003 - Fiche Résultat v2', [['Gain', 'temps (time)'], ['Before → after', '45 min → 10 min']], 2);
+  g.exporter();
+  const p = JSON.parse(racine.d[1].f[0].c).Projets;
+  assert.equal(p[1].gain, 'nouveau');
+  assert.equal(p[1]['état'], 'en partie');
+  assert.equal(p[2].gain, 'temps');
+  assert.equal(p[2]['avant → après'], '45 min → 10 min');    // la version la plus récente
 });
 
 // Simulation de la règle « ajouter, relire, vérifier sa clé » de partage/ajouter-une-ligne.md.

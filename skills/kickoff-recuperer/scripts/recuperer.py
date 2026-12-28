@@ -30,7 +30,7 @@ CHOIX = {
 }
 ATTENDUS = [("binôme", "binôme"), ("phrase de résultat", "phrase de résultat"), ("type", "type"), ("état", "état"),
             ("gain", "gain"), ("avant → après", "avant → après"), ("suite", "suite"),
-            ("responsable", "responsable"), ("première action", "première action"), ("fiche", "lien de la fiche")]
+            ("responsable", "responsable"), ("première action", "première action"), ("fiche sujet", "lien de la fiche sujet"), ("fiche résultat", "lien de la fiche résultat")]
 SENSIBLE = [("adresse mail", r"[\w.+-]+@[\w-]+\.[\w.]+"), ("numéro de téléphone", r"(?<!\d)(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}(?!\d)"),
             ("IBAN", r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,}"), ("mot de passe", r"(?i)\b(?:mot de passe|password|mdp)\s*[:=]")]
 
@@ -229,7 +229,7 @@ def verifier(donnees, dossiers, medias, signaler):
         if p.get("sujet") and p["sujet"] not in sujets:
             signaler("info", n, f"sujet {p['sujet']} introuvable dans l'onglet Sujets")
         for nom, motif in SENSIBLE:
-            if any(re.search(motif, str(v)) for k, v in p.items() if k not in ("dossier", "fiche", "prototype", "medias", "manques")):
+            if any(re.search(motif, str(v)) for k, v in p.items() if k not in ("dossier", "fiche sujet", "fiche résultat", "prototype", "medias", "manques")):
                 signaler("à corriger", n, f"{nom} dans le texte : à retirer avant projection")
         # Doublons
         if cle and cle in par_cle:

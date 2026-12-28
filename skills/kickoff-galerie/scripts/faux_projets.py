@@ -72,7 +72,7 @@ def fabriquer(cible):
                         "phrase de résultat": phrase, "type": typ, "état": etat, "gain": gain, "avant → après": aa or "Pas mesuré",
                         "retour du testeur": "Clair dès le premier essai, il manque juste un exemple.", "retour du groupe": "Un accès au dossier commun. Une personne qui le maintient.",
                         "suite": suite, "responsable": binome.replace(" and ", " et ").split(" et ")[0], "première action": "L'essayer sur un vrai cas la semaine prochaine",
-                        "dossier": "https://drive.google.com/drive/folders/exemple", "fiche": "https://docs.google.com/document/d/exemple", "prototype": "", "coup de cœur": ""})
+                        "dossier": "https://drive.google.com/drive/folders/exemple", "fiche sujet": "https://docs.google.com/document/d/exemple", "fiche résultat": "https://docs.google.com/document/d/exemple2", "prototype": "", "coup de cœur": ""})
         sujets.append({"numéro": f"S{i * 2 + 1:03d}", "titre": titre, "type": "irritant", "table": str(table), "votes": str(3 + i % 4), "choisi": "oui", "situation": ""})
         sujets.append({"numéro": f"S{i * 2 + 2:03d}", "titre": ["Retrouver la dernière version d'un document", "Réserver une salle d'écoute", "Trop de messages à relire", "Suivre les retours clients",
                        "Préparer les entretiens annuels", "Commander des fournitures"][i % 6] + f" ({i + 1})", "type": "irritant", "table": str(table), "votes": str(i % 3), "choisi": "", "situation": ""})

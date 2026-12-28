@@ -33,7 +33,7 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 |---|---|---|
 | Google Drive | Lit la liste des tables, crée deux Google Sheets | Connecteur |
 | Google Sheets | Remplit la liste des participants | Connecteur |
-| Apps Script | Crée les onglets, les numéros et les dossiers. Puis, toutes les 10 minutes, importe les réponses et copie les données | Script Google collé une fois à la main, sans IA |
+| Apps Script | Crée les onglets, les numéros et les dossiers. Puis, toutes les 10 minutes, importe les réponses, reprend les corrections des fiches résultat et copie les données | Script Google collé une fois à la main, sans IA |
 | Tally | Crée les trois formulaires, les publie après accord | Connecteur. Le lien entre Tally et Google Sheets se fait à la main dans Tally |
 | Figma | Prépare une zone par table | Connecteur, siège complet |
 
@@ -124,8 +124,8 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 
 | Outil | Ce qu'elle y fait | Comment |
 |---|---|---|
-| Google Sheets | Crée et complète **la ligne du projet**, ajoute les remontées | Connecteur |
-| Google Drive | Crée le dossier du projet et la fiche sujet (Google Doc) | Connecteur |
+| Google Sheets | Crée **la ligne du projet**, y recopie le résultat pour la galerie, ajoute les remontées | Connecteur |
+| Google Drive | Crée le dossier du projet, la **fiche sujet** et la **fiche résultat** (deux Google Docs) | Connecteur |
 | Lovable | Rien : l'app s'ouvre à part, si elle est retenue | Compte à prévoir |
 
 **La capture :** la skill donne le lien du dossier et le binôme y glisse son fichier. Claude peut envoyer lui-même une petite image, mais c'est lent.
@@ -133,12 +133,13 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 **Test, sur un compte Claude neuf :**
 1. Écrire « Aide-moi pour l'atelier du kickoff » et aller jusqu'au numéro de projet.
 2. Ouvrir une **nouvelle conversation**, donner le numéro et remplir le résultat.
-3. Glisser une image, une vidéo et un son dans le dossier.
-4. Refaire le début **en anglais**.
-5. Refaire le début **sans Google**, pour voir le secours.
-6. Démarrer à **trois personnes au même moment**.
+3. Corriger le gain **dans la fiche résultat** (Google Doc), puis utiliser le menu **Kickoff > Copier les données maintenant** dans le Google Sheet.
+4. Glisser une image, une vidéo et un son dans le dossier.
+5. Refaire le début **en anglais**.
+6. Refaire le début **sans Google**, pour voir le secours.
+7. Démarrer à **trois personnes au même moment**.
 
-**Réussi si :** chaque projet a sa ligne, son dossier et sa fiche, les trois numéros sont différents, et le secours donne un texte à coller. Noter aussi combien de fois Claude demande une autorisation.
+**Réussi si :** chaque projet a sa ligne, son dossier et ses deux fiches, la correction arrive dans le Google Sheet, les trois numéros sont différents, et le secours donne un texte à coller. Noter aussi combien de fois Claude demande une autorisation.
 
 **Reste :** tout ce test. La règle qui évite de perdre une ligne a été simulée avec 24 binômes : quand un enregistrement échoue, le binôme le sait toujours.
 

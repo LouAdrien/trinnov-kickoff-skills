@@ -51,7 +51,7 @@ Montre la fiche complète (modèle dans `references/fiches.md`), demande « On e
 2. annonce le numéro reçu : « Votre projet est **P007**. Notez-le, il sert toute la journée. » Demande de confirmer, puis relis la ligne une seconde fois ;
 3. crée dans Drive le dossier `P007 - titre court`, dans le dossier Projets (`dossier_projets_id`) ;
 4. crée dans ce dossier la fiche en Google Doc `P007 - fiche sujet` (HTML simple converti par Drive) ;
-5. écris les deux liens dans la ligne, relis, et donne les liens au binôme.
+5. écris les deux liens dans `dossier` et `fiche sujet`, relis, et donne les liens au binôme.
 
 Termine par une **remontée** (voir plus bas).
 
@@ -98,7 +98,12 @@ Prépare une proposition avec tout ce que tu sais déjà, puis fais corriger. Ne
 | Responsable et première action | Un prénom, une action faisable la semaine prochaine |
 | Lien du prototype | S'il existe |
 
-Montre le tout, demande « On enregistre ? », écris les colonnes, relis la ligne. Statut : `terminé`, ou `abandonné`.
+Montre le tout, demande « On enregistre ? », puis :
+1. crée dans le dossier du projet la fiche en Google Doc `P007 - fiche résultat` (modèle dans `references/fiches.md`). **C'est elle qui fait foi** ;
+2. recopie les mêmes réponses dans la ligne du projet, et le lien dans `fiche résultat` : la galerie lit le Sheet. Statut : `terminé`, ou `abandonné` ;
+3. relis la ligne, puis donne le lien de la fiche au binôme.
+
+**Pour corriger ensuite :** on corrige la fiche, jamais seulement le Sheet. Le binôme écrit directement dans le Google Doc, ou tu le fais si le connecteur Google Docs est là. Le Sheet suit tout seul, en dix minutes au plus.
 
 ### La capture
 Il faut **une image** du prototype, un extrait vidéo ou un son. Fais confirmer qu'elle ne montre ni donnée client, ni information personnelle.
@@ -111,7 +116,7 @@ Termine par une remontée.
 
 ## 15 h 20 : le retour de la table
 
-Après la présentation, demande : « Que faut-il pour l'utiliser en vrai ? » Écris un à trois points dans `retour du groupe`. Ajuste la suite si le groupe a changé d'avis. Rappelle le numéro et les liens, et dis merci.
+Après la présentation, demande : « Que faut-il pour l'utiliser en vrai ? » Écris un à trois points dans `retour du groupe`, dans le Sheet : la case vide de la fiche se remplit toute seule, en dix minutes au plus. Si le groupe a changé d'avis sur la suite, c'est la fiche qu'on corrige. Rappelle le numéro et les liens, et dis merci.
 
 ## Les remontées
 
