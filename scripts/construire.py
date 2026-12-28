@@ -10,7 +10,7 @@ sont copiées dans chaque skill qui écrit dans le Google Sheet.
 import json, pathlib, re, shutil, sys, tempfile, zipfile
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 AVEC_CONFIG = {"kickoff-atelier", "kickoff-table", "kickoff-board"}
 AVEC_ECRITURE = {"kickoff-atelier", "kickoff-table", "kickoff-board"}
 IGNORES = {"__pycache__", ".DS_Store"}

@@ -8,7 +8,7 @@ Six skills Claude pour préparer, animer et conclure les ateliers du 14 janvier 
 
 | Skill | Pour qui | Fichier | À écrire dans Claude |
 |---|---|---|---|
-| **L'atelier** | **Participants** | [kickoff-atelier.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-atelier.zip) | « Aide-moi pour l'atelier du kickoff » |
+| **L'atelier** | **Participants** | [kickoff-atelier.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-atelier.zip) | « Hello » suffit. Sinon : « Aide-moi pour l'atelier du kickoff » |
 | Animer la table | Animateurs | [kickoff-table.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-table.zip) | « J'anime la table 3 » |
 | Préparer | Organisation | [kickoff-preparer.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-preparer.zip) | « Prépare le kickoff » |
 | Irritants vers FigJam | Organisation | [kickoff-board.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-board.zip) | « Mets les irritants sur le board » |
@@ -66,6 +66,16 @@ Réservé à un administrateur Claude. Tout le monde reçoit la skill, déjà ac
 
 Chacun doit quand même relier son compte Google (étape 5).
 
+### Pour qu'un simple « hello » suffise
+
+La skill est écrite pour démarrer dès le premier message. Mais Claude choisit lui-même quand ouvrir une skill, et un message d'un seul mot peut ne pas suffire. Le plus sûr, pour le jour J, est un **projet Claude partagé** « Atelier kickoff », avec ces instructions :
+
+```text
+Ce projet sert aux ateliers IA du kickoff Trinnov. Dès le premier message, quel qu'il soit (même « hello »), utilise la skill kickoff-atelier : accueille, demande où en est le binôme et guide-le jusqu'au résultat.
+```
+
+Les participants ouvrent le lien du projet et disent bonjour. Un projet peut être [partagé avec toute l'organisation](https://support.claude.com/en/articles/9519177-how-can-i-create-and-manage-projects), si l'administrateur l'autorise. **À essayer avant le 14** sur un compte Trinnov.
+
 ## Récupérer et Galerie : sur un ordinateur précis
 
 Ces deux skills lisent des fichiers de l'ordinateur. Elles marchent dans **Claude Code** ou **Cowork**, pas dans une conversation classique. Il faut aussi :
@@ -89,4 +99,4 @@ La règle d'écriture dans le Google Sheet, commune à trois skills, est dans [p
 ## En savoir plus
 
 - [TESTS.md](TESTS.md) : les outils reliés et une petite procédure de test par skill
-- [La spec des ateliers](https://claude.ai/artifact/ENZ7po5XCM4E48qJn8q2yk) (accès réservé)
+- [La spec des ateliers](https://app.notion.com/p/442013577ca68181aaccdadd753edacb) (accès réservé)

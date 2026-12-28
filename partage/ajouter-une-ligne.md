@@ -24,7 +24,9 @@ Les noms d'outils sont ceux du connecteur Google Sheets. Ils peuvent varier un p
    - présente une fois : la ligne est à toi, son numéro est en colonne A ;
    - absente : la ligne a été écrasée. Recommence à l'étape 3, avec la même clé, quatre essais au plus ;
    - présente deux fois : garde la première, signale l'autre à l'organisation, ne supprime rien.
-5. **Relis une seconde fois** un peu plus tard, par exemple après avoir fait confirmer le numéro. Un ajout parti au même moment peut arriver juste après ta première lecture.
+5. **Relis une seconde fois, toi-même**, une dizaine de secondes plus tard, par exemple après avoir créé le dossier. Un ajout parti au même moment peut arriver juste après ta première lecture. N'annonce le numéro qu'après cette seconde lecture.
+
+Ces vérifications se font **sans rien demander à la personne**.
 
 **Toujours absente après quatre essais** : dis-le clairement, « ton projet n'est pas encore enregistré ». Garde la clé et le contenu dans la conversation, continue l'atelier, et réessaie au message suivant. N'annonce jamais un numéro que tu n'as pas relu dans le Sheet.
 

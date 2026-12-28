@@ -203,8 +203,8 @@ function simuler({ binomes, etalement, graine, essaisMax }) {
   const relire = (b, t, fois) => {
     const l = lignes.indexOf(b.cle);
     if (l === -1) { b.annonce = null; return b.essais < essaisMax ? ajouter(b, t + hasard() * 3) : (b.dit = true); }
-    b.annonce = l + 1;
     if (fois === 1) plusTard(t + 10, x => relire(b, x, 2));
+    else b.annonce = l + 1;                                       // le numéro n'est annoncé qu'après la seconde lecture
   };
   for (const b of suivi) { const t = hasard() * etalement; plusTard(t, x => ajouter(b, x)); }
   while (file.length) { file.sort((a, b) => a.t - b.t); const { t, f } = file.shift(); f(t); }

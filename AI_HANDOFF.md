@@ -9,7 +9,7 @@
 ## Active Workstreams Index
 | Workstream | Status | Last touched | Specs | Next action |
 |---|---|---|---|---|
-| Kickoff skills | v0.2 written, tested on fake data only | 2026-12-28 | [Spec](https://claude.ai/artifact/ENZ7po5XCM4E48qJn8q2yk), [TESTS.md](TESTS.md) | Run the real tests in a Drive test folder |
+| Kickoff skills | v0.3 written, tested on fake data only | 2026-12-28 | [Spec (Notion, source of truth)](https://app.notion.com/p/442013577ca68181aaccdadd753edacb), [TESTS.md](TESTS.md) | Run the real tests in a Drive test folder |
 
 ## Workstreams
 ### Kickoff skills
@@ -21,13 +21,15 @@
 - Board cleanup: test zones "Table 9" and "Table 10" and two stray links remain on the board.
 
 ## Recent Session Log
-- 2026-12-28: repo created, then six skills, tests and test procedures written, install steps clarified, pushed to `main`, repo made public. Then v0.2: result sheet moved to its own Google Doc.
+- 2026-12-28: repo created, then six skills, tests and test procedures written, install steps clarified, pushed to `main`, repo made public. Then v0.2: result sheet moved to its own Google Doc. Then v0.3: proactive first reply, silent save checks, folder link for captures, spec links moved to Notion.
 
 ## Decisions And Assumptions
 - 2026-12-28: one editable source here, plus generated zips for testers who do not use Git.
 - 2026-12-28 (Lou, replaces the earlier "result in the project row only"): the result sheet is a separate Google Doc, `P007 - fiche résultat`, easier to reread and correct. The Doc is the reference. The skill also copies the answers into the project row, and `kickoff.gs` re-reads the Docs every 10 minutes, so corrections reach the gallery. Participants still need two connectors only.
 - The left column of the result table is what the script matches (French or English): `fiches.md` and `FICHE_RESULTAT` in `kickoff.gs` must stay aligned; a test checks it. An empty Doc cell is filled from the Sheet; an unknown choice leaves the Sheet value untouched.
-- 2026-12-28 (proposal, Lou has not decided yet): captures are dropped into the project folder by the pair. The Drive connector does accept images, but only as base64 text inside the call: slow, and offered for small images only.
+- 2026-12-28 (Lou, for v0): Claude gives the project folder link and the pair drags its captures in. No upload by Claude: the Drive connector only takes base64 text inside the call.
+- 2026-12-28 (Lou): the participant skill is a personal workshop facilitator. Its first reply always helps, even to a bare "hello", and it picks up the thread when a message is vague. It checks what it saved by itself, never through the participant.
+- A bare "hello" may not trigger a skill by itself. README proposes a shared Claude project with one instruction as the reliable entry point; not tried yet.
 - 2026-12-28: concurrent appends can overwrite each other silently, hence the unique key, re-read and explicit failure message.
 - 2026-12-28: the gallery pipeline runs without AI or connectors on the day.
 

@@ -23,7 +23,7 @@ Outil nécessaire : Google Sheets. Sans lui, travaille avec ce que l'animateur t
    - des équipes différentes, une langue commune ;
    - personne sans groupe.
 5. Montre le tout en trois lignes. Après accord, écris dans `Sujets` : `votes`, et `choisi` = `oui` pour les trois retenus. Un sujet né sur le board n'a pas de numéro : ajoute-le d'abord, avec la source `table`, selon `references/ajouter-une-ligne.md`.
-6. Donne la phrase à dire aux binômes : « Ouvrez Claude et écrivez : **Aide-moi pour l'atelier du kickoff**. Votre sujet est le **S012**. »
+6. Donne la phrase à dire aux binômes : « Ouvrez Claude et dites bonjour : il vous guide. Votre sujet est le **S012**. » Si Claude répond sans parler de l'atelier : « Écrivez **Aide-moi pour l'atelier du kickoff**. »
 
 La ligne dans `Projets` est créée par chaque binôme, pas par l'animateur. Cela évite les doublons.
 
