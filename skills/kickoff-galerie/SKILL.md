@@ -28,7 +28,7 @@ python3 scripts/boucle.py "<Copies/donnees.json>" --projets "<dossier Projets>" 
 
 Toutes les 10 minutes, elle fait une copie, refait la page et dit ce qui manque. Une erreur ne l'arrête pas : la dernière bonne version reste en place, et toutes les versions sont gardées dans `galerie/versions/`.
 
-**À 15 h 45**, arrête la boucle et fais un dernier tour avec `--une-fois`. C'est la version de la clôture.
+**À 15 h 45**, fais lancer le menu **Kickoff > Copier les données maintenant** dans le Google Sheet : il reprend les dernières corrections des fiches. Attends que `donnees.json` arrive sur l'ordinateur, arrête la boucle, puis fais un dernier tour avec `--une-fois`. C'est la version de la clôture.
 
 **De 15 h 45 à 16 h 10 :**
 1. **Relis toutes les captures** avec la personne : aucune donnée client, aucun mail, aucun visage sans accord. C'est obligatoire, et c'est une personne qui valide.
