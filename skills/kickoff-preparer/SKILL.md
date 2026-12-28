@@ -30,10 +30,12 @@ Ne garde que ces cinq informations : ni mail, ni téléphone, ni évaluation d'u
 2. Crée de la même façon un second Sheet, **privé**, « Kickoff 2027 : réponses Tally ». Il ne doit pas être partagé avec les participants.
 3. Prépare le script `assets/kickoff.gs` : remplis `REPONSES_ID` avec l'identifiant du Sheet privé, et `DOSSIER_ID` si le Sheet n'est pas dans le bon dossier. Donne le script complet, prêt à coller.
 4. La personne ouvre le Sheet central, puis **Extensions > Apps Script**, remplace le contenu par le script, enregistre, choisit `installer` et clique sur **Exécuter**. Google lui demande une autorisation (Sheets, Drive et Docs, pour reprendre les corrections des fiches résultat) : c'est à elle de l'accepter.
-5. Vérifie : les onglets `Participants`, `Sujets`, `Projets` et `Remontées` existent, et le dossier contient `Projets`, `Copies`, `Galerie` et `config-kickoff.json`.
+5. Vérifie : les onglets `Participants`, `Sujets`, `Projets` et `Remontées` existent, et le dossier contient `Projets`, `Copies`, `Galerie`, `Demandes` et `config-kickoff.json`. Dépose une demande fictive dans `Demandes` (voir le format dans la skill de l'atelier, ou `{"onglet": "Projets", "lignes": [{"clé": "T0-TEST", "table": "0", "titre": "Essai"}]}`) : la ligne et son dossier doivent apparaître en deux minutes.
 6. Remplis `Participants` à partir de l'étape 1 (Google Sheets, `update_values`), puis relis l'onglet.
 
-**À rappeler à l'équipe :** on ne trie pas et on ne supprime pas de ligne dans `Sujets` et `Projets`, car le numéro dépend de la place. Pour chercher : un filtre.
+**Le compte :** installe le script avec un compte Google d'entreprise. Il passe toutes les minutes, ce qui peut dépasser la limite quotidienne d'un compte gratuit.
+
+**À rappeler à l'équipe :** les lignes sont ajoutées par le script, jamais à la main pendant l'atelier. On ne trie pas et on ne supprime pas de ligne dans `Sujets` et `Projets`, car le numéro dépend de la place. Pour chercher : un filtre.
 
 Le partage du dossier est fait par la personne elle-même : les participants en modification, limité à Trinnov.
 
@@ -60,9 +62,12 @@ Le script peut être relancé : il met à jour les zones et crée celles qui man
 
 ## 5. La configuration des autres skills
 
+Le script écrit `config-kickoff.json` dans le dossier du kickoff. Les skills le trouvent seules, si la personne a accès au dossier : partage-le à des personnes ou à un groupe, pas seulement par lien.
+
+Pour plus de sûreté le jour J, mets aussi les liens dans le plugin :
 1. Reprends `config-kickoff.json` et ajoute `board_url`, `formulaire_url` et `galerie_url`.
-2. Si tu as accès au dépôt `trinnov-kickoff-skills` : écris le résultat dans `config.json` à la racine, puis lance `python3 scripts/construire.py`. Les fichiers zip à installer sont dans `dist/`.
-3. Sinon, donne le contenu de `config.json` à la personne qui fabrique les zips.
+2. Si tu as accès au dépôt `trinnov-kickoff-skills` : écris le résultat dans `config.json` à la racine, puis lance `python3 scripts/construire.py`. Le plugin à installer est `dist/kickoff-toutes-les-skills.zip`.
+3. Sinon, donne le contenu de `config.json` à la personne qui fabrique le plugin.
 
 ## 6. Le contrôle final
 

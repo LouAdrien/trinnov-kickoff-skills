@@ -162,24 +162,35 @@ class Coherence(unittest.TestCase):
             self.assertLessEqual(len(m.group(2)), 1024, f)
             self.assertNotRegex(m.group(2), r"[<>]")
 
-    def test_paquets(self):
+    def test_plugin(self):
         with tempfile.TemporaryDirectory() as tmp:
-            noms = construire.construire(pathlib.Path(tmp) / "dist", {"sheet_id": "abc"})
-            self.assertEqual(len(noms), 7)
-            with zipfile.ZipFile(pathlib.Path(tmp) / "dist/kickoff-atelier.zip") as z:
-                self.assertEqual(json.loads(z.read("kickoff-atelier/config.json")), {"sheet_id": "abc"})
-                self.assertIn("kickoff-atelier/references/ajouter-une-ligne.md", z.namelist())
+            with zipfile.ZipFile(construire.construire(pathlib.Path(tmp) / "dist", {"sheet_id": "abc"})) as z:
+                noms = z.namelist()
+                self.assertEqual(json.loads(z.read("skills/kickoff-atelier/config.json")), {"sheet_id": "abc"})
+            self.assertIn(".claude-plugin/plugin.json", noms)
+            self.assertEqual(len([n for n in noms if n.endswith("/SKILL.md")]), 6)
+            for skill in construire.AVEC_ECRITURE:
+                self.assertIn(f"skills/{skill}/references/ajouter-une-ligne.md", noms)
 
-    def test_zips_publics(self):
-        """telecharger/ est à jour et ne contient que le lien du board."""
+    def test_version_publique(self):
+        """telecharger/ et plugin/ sont à jour, identiques, et ne contiennent que le lien du board."""
         exemple = json.loads((RACINE / "config.exemple.json").read_text(encoding="utf-8"))
         self.assertEqual({v for k, v in exemple.items() if k != "board_url"}, {"À_REMPLIR"})
+        aide = "relancer python3 scripts/construire.py --public"
+        self.assertEqual([f.name for f in (RACINE / "telecharger").glob("*.zip")], [construire.ZIP], aide)
+        def contenu(archive):
+            with zipfile.ZipFile(archive) as z:
+                return {n: z.read(n) for n in z.namelist()}
         with tempfile.TemporaryDirectory() as tmp:
-            sortie = pathlib.Path(tmp) / "telecharger"
-            for nom in construire.construire(sortie, exemple):
-                with zipfile.ZipFile(sortie / nom) as neuf, zipfile.ZipFile(RACINE / "telecharger" / nom) as publie:
-                    self.assertEqual({n: neuf.read(n) for n in neuf.namelist()}, {n: publie.read(n) for n in publie.namelist()},
-                                     f"{nom} : relancer python3 scripts/construire.py --public")
+            neuf = contenu(construire.construire(pathlib.Path(tmp) / "t", exemple))
+        dossier = RACINE / "plugin"
+        self.assertEqual(neuf, contenu(RACINE / "telecharger" / construire.ZIP), aide)
+        self.assertEqual(neuf, {str(f.relative_to(dossier)): f.read_bytes() for f in dossier.rglob("*") if f.is_file() and f.name != ".DS_Store"}, aide)
+
+    def test_marketplace(self):
+        m = json.loads((RACINE / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
+        plugin = RACINE / m["plugins"][0]["source"] / ".claude-plugin/plugin.json"
+        self.assertEqual(json.loads(plugin.read_text(encoding="utf-8"))["name"], m["plugins"][0]["name"])
 
 
 class CodeQR(unittest.TestCase):

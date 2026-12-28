@@ -1,70 +1,82 @@
 # Skills des ateliers IA du kickoff 2027
 
-Six skills Claude pour préparer, animer et conclure les ateliers du 14 janvier 2027.
+Un plugin Claude avec six skills, pour préparer, animer et conclure les ateliers du 14 janvier 2027.
 
 **Première version, à tester.** Les programmes ont été essayés sur des données fictives, pas encore avec de vrais comptes.
 
-## Télécharger
+## Installer le plugin
 
-| Skill | Pour qui | Fichier | À écrire dans Claude |
-|---|---|---|---|
-| **L'atelier** | **Participants** | [kickoff-atelier.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-atelier.zip) | « Hello » suffit. Sinon : « Aide-moi pour l'atelier du kickoff » |
-| Animer la table | Animateurs | [kickoff-table.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-table.zip) | « J'anime la table 3 » |
-| Préparer | Organisation | [kickoff-preparer.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-preparer.zip) | « Prépare le kickoff » |
-| Irritants vers FigJam | Organisation | [kickoff-board.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-board.zip) | « Mets les irritants sur le board » |
-| Récupérer | Organisation | [kickoff-recuperer.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-recuperer.zip) | « Récupère les données du kickoff » |
-| Galerie | Organisation | [kickoff-galerie.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-galerie.zip) | « Fabrique la galerie » |
+Une seule installation donne les six skills. À faire une fois, sur un ordinateur. Choisissez **une** des deux façons.
 
-Vous participez à un atelier ? Vous n'avez besoin que de la première.
+### Façon 1 : avec le fichier ZIP
 
-## Installer une skill
+1. Téléchargez [kickoff-toutes-les-skills.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-toutes-les-skills.zip), sans l'ouvrir.
+2. Dans Claude, ouvrez **Customize > Plugins**.
+3. Cliquez sur **Add > Upload plugin**, choisissez le fichier, puis **Upload**.
 
-À faire une seule fois, sur un ordinateur.
+Safari ouvre parfois les zips tout seul, et on se retrouve avec un dossier. Dans ce cas, clic droit sur le dossier, puis **Compresser**.
 
-**1. Téléchargez le fichier zip, sans l'ouvrir.**
-Safari ouvre parfois les zips tout seul, et on se retrouve avec un dossier. Dans ce cas, faites un clic droit sur le dossier, puis **Compresser**.
+### Façon 2 : depuis ce dépôt GitHub
 
-**2. Autorisez Claude à utiliser les skills.**
-Dans Claude, ouvrez **Settings > Capabilities** et activez **Code execution and file creation** (appelé **Create and edit files** dans la nouvelle présentation). Sur un compte d'entreprise, c'est parfois un administrateur qui doit le faire.
+Pratique pour recevoir les nouvelles versions sans rien télécharger.
 
-**3. Ajoutez le fichier.** Regardez ce que vous voyez dans le menu de gauche de Claude :
+1. Dans Claude, ouvrez **Customize > Plugins**.
+2. Cliquez sur **Add > Add marketplace**, puis **Add from a repository**.
+3. Écrivez `LouAdrien/trinnov-kickoff-skills` et validez.
+4. Choisissez **kickoff-trinnov**, puis **Add**.
 
-- **Plugins** : cliquez dessus, puis **Add > Upload plugin**, et choisissez le zip.
-- **Customize** : cliquez dessus, puis **Skills > + > Create skill > Upload a skill**, et choisissez le zip.
+Dans Claude Code, les mêmes étapes en deux commandes :
 
-**4. Vérifiez qu'elle est active.**
-La skill apparaît dans votre liste, avec un interrupteur. Il doit être allumé.
+```bash
+claude plugin marketplace add LouAdrien/trinnov-kickoff-skills
+```
 
-**5. Reliez Google** (pour L'atelier, Animer la table, Préparer et Irritants vers FigJam).
-Il faut **deux connecteurs** : Google Drive **et** Google Sheets. La marche à suivre est dans [l'aide de Claude](https://support.claude.com/en/articles/10166901-use-google-workspace-connectors). Sur un compte d'entreprise, un administrateur doit d'abord les autoriser.
+```bash
+claude plugin install kickoff-trinnov@trinnov-kickoff
+```
 
-**6. Essayez.**
-Ouvrez une **nouvelle conversation** et écrivez la phrase du tableau. La skill demande ensuite le lien du Google Sheet : c'est normal, ce Google Sheet n'existe pas encore.
+### Ensuite, dans les deux cas
 
-Les noms des menus sont ceux de Claude en anglais, relevés dans son aide le 28 décembre 2026. Ils peuvent changer.
+1. **Autorisez Claude à utiliser les skills :** dans **Settings > Capabilities**, activez **Code execution and file creation**. Sur un compte d'entreprise, c'est parfois un administrateur qui doit le faire.
+2. **Reliez Google :** il faut **deux connecteurs**, Google Drive **et** Google Sheets. La marche à suivre est dans [l'aide de Claude](https://support.claude.com/en/articles/10166901-use-google-workspace-connectors). Sur un compte d'entreprise, un administrateur doit d'abord les autoriser.
+3. **Essayez :** ouvrez une **nouvelle conversation** et écrivez une phrase du tableau ci-dessous.
 
-### Si ça ne marche pas
+Les noms des menus viennent de l'aide de Claude ([plugins](https://support.claude.com/en/articles/13837440-use-plugins-in-claude), lue le 28 décembre 2026). Ils peuvent changer.
+
+## Les six skills
+
+| Skill | Pour qui | À écrire dans Claude |
+|---|---|---|
+| **L'atelier** | **Participants** | « Hello » suffit. Sinon : « Aide-moi pour l'atelier du kickoff » |
+| Animer la table | Animateurs | « J'anime la table 3 » |
+| Préparer | Organisation | « Prépare le kickoff » |
+| Irritants vers FigJam | Organisation | « Mets les irritants sur le board » |
+| Récupérer | Organisation | « Récupère les données du kickoff » |
+| Galerie | Organisation | « Fabrique la galerie » |
+
+Vous participez à un atelier ? Seule la première vous concerne.
+
+## Si ça ne marche pas
 
 | Ce que vous voyez | Quoi faire |
 |---|---|
 | Claude répond sans utiliser la skill | Écrivez « Utilise la skill kickoff-atelier », dans une nouvelle conversation |
-| Pas de bouton pour ajouter un fichier | L'étape 2 n'est pas faite, ou votre administrateur a bloqué l'ajout de skills |
-| Le fichier est refusé | Reprenez le zip d'origine. Il doit contenir un dossier du même nom que la skill |
-| Claude ne trouve pas le Google Sheet | Vérifiez les deux connecteurs, et que votre compte Google a accès au fichier |
+| Pas de bouton **Add** ou **Upload plugin** | Votre administrateur a sans doute bloqué l'ajout personnel : voir « Installer pour toute l'équipe » |
+| Le fichier est refusé | Reprenez le ZIP d'origine, sans l'ouvrir |
+| Claude ne trouve pas le Google Sheet | Vérifiez les deux connecteurs, et que votre compte Google a accès au dossier du kickoff. Sinon, donnez-lui le lien du dossier |
 
-### Installer une nouvelle version
-
-Supprimez l'ancienne (ouvrez la skill, **… > Delete**), puis ajoutez le nouveau zip.
+**Nouvelle version :** avec la façon 2, elle arrive par la marketplace (bouton **Check for updates** pour ne pas attendre). Avec le ZIP, supprimez le plugin et ajoutez le nouveau fichier.
 
 ## Installer pour toute l'équipe
 
-Réservé à un administrateur Claude. Tout le monde reçoit la skill, déjà activée.
+Réservé à un administrateur Claude. Les participants n'ont alors rien à installer.
 
-1. Ouvrir **Organization settings > Plugins & skills**, puis **Add > Upload a skill**.
-2. Choisir le zip. **La mise à disposition est immédiate** : tester d'abord sur un seul compte.
-3. Pour le jour J, prendre les zips de `dist/`, qui connaissent déjà le Google Sheet, le dossier Drive, le formulaire et la galerie (voir plus bas).
+1. Dans **Organization settings > Plugins & skills**, cliquer sur **Add > Upload a plugin** et choisir le ZIP. Pour le jour J, prendre celui de `dist/`, qui contient déjà les liens (voir plus bas).
+2. Dans l'onglet **Inventory**, ouvrir le menu du plugin, puis **Default access**, et choisir **Installed by default**. Tester d'abord sur un seul compte.
 
-Chacun doit quand même relier son compte Google (étape 5).
+La synchronisation automatique avec GitHub demande un dépôt **privé** : [les dépôts publics sont refusés](https://support.claude.com/en/articles/13837433-manage-plugins-for-your-organization) pour une organisation. Ce dépôt est public, donc il faut passer par le ZIP.
+
+Chacun doit quand même relier son compte Google.
 
 ### Pour qu'un simple « hello » suffise
 
@@ -80,7 +92,6 @@ Les participants ouvrent le lien du projet et disent bonjour. Un projet peut êt
 
 Ces deux skills lisent des fichiers de l'ordinateur. Elles marchent dans **Claude Code** ou **Cowork**, pas dans une conversation classique. Il faut aussi :
 
-- les installer **toutes les deux** ;
 - Google Drive pour ordinateur, relié au compte qui voit le dossier du kickoff ;
 - Python 3 et Google Chrome.
 
@@ -88,11 +99,9 @@ Ces deux skills lisent des fichiers de l'ordinateur. Elles marchent dans **Claud
 
 Pour la personne qui gère ce dépôt :
 
-1. Copier `config.exemple.json` en `config.json` et remplir les liens : Google Sheet central, dossier Drive, formulaire, galerie. Celui du board FigJam y est déjà.
-2. Lancer `python3 scripts/construire.py`. Les zips avec ces liens arrivent dans `dist/`.
-3. Après une modification dans `skills/`, lancer aussi `python3 scripts/construire.py --public`, pour refaire les zips de `telecharger/`.
-
-La règle d'écriture dans le Google Sheet, commune à trois skills, est dans [partage/ajouter-une-ligne.md](partage/ajouter-une-ligne.md). [kickoff-toutes-les-skills.zip](https://github.com/LouAdrien/trinnov-kickoff-skills/raw/main/telecharger/kickoff-toutes-les-skills.zip) réunit les six dans un seul plugin : il passe seulement par **Plugins > Add > Upload plugin**.
+- **Les liens Google** sont trouvés tout seuls : le script du Google Sheet les écrit dans `config-kickoff.json`, dans le dossier Drive du kickoff, et les skills lisent ce fichier. Pour les mettre directement dans le plugin, copier `config.exemple.json` en `config.json`, le remplir, puis lancer `python3 scripts/construire.py`. Le ZIP arrive dans `dist/`.
+- **Après une modification** dans `skills/` ou `partage/`, monter `VERSION` dans `scripts/construire.py`, puis lancer `python3 scripts/construire.py --public`. Cela refait le ZIP de `telecharger/` et le dossier `plugin/`, utilisé par la façon 2. Ne pas modifier `plugin/` à la main.
+- **L'ajout des lignes** dans le Google Sheet est fait par un script, [kickoff.gs](skills/kickoff-preparer/assets/kickoff.gs), qui traite les demandes une par une. La façon de déposer une demande est dans [partage/ajouter-une-ligne.md](partage/ajouter-une-ligne.md).
 
 **Ce dépôt est public.** N'y mettez ni nom de participant, ni réponse au formulaire, ni clé d'accès, ni lien vers le Google Sheet ou le dossier Drive. `config.json` et `dist/` restent sur votre ordinateur.
 

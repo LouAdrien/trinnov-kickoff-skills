@@ -1,0 +1,16 @@
+{
+  "name": "trinnov-kickoff",
+  "owner": {
+    "name": "Lou-Adrien Fabre"
+  },
+  "metadata": {
+    "description": "Les ateliers IA du kickoff Trinnov 2027."
+  },
+  "plugins": [
+    {
+      "name": "kickoff-trinnov",
+      "source": "./plugin",
+      "description": "Les six skills des ateliers IA du kickoff Trinnov 2027."
+    }
+  ]
+}

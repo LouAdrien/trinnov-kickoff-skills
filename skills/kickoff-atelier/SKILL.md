@@ -47,10 +47,10 @@ Si une donnée interdite apparaît dans la conversation, ne la recopie nulle par
 3. **Pas de sujet :** aide à en trouver un avec une question simple. Qu'avez-vous refait trois fois ce mois-ci ? Quelle information cherchez-vous toujours trop longtemps ?
 
 **En coulisses, dès qu'il faut lire ou enregistrer :**
-- Lis `config.json` (liens du Sheet et du dossier Drive). S'il manque ou contient « À_REMPLIR », demande le lien du Google Sheet à l'animateur de la table.
+- Trouve le Sheet et les dossiers comme dit au début de `references/ajouter-une-ligne.md`.
 - Vérifie que Google Drive **et** Google Sheets sont utilisables. S'il en manque un, dis lequel activer dans les connecteurs de la conversation. Si ça ne marche pas en deux minutes, passe au **secours** (plus bas) et avance : on ne bloque jamais l'atelier pour l'enregistrement.
 
-Pour écrire dans le Sheet, suis **toujours** `references/ajouter-une-ligne.md`. C'est ce qui évite de perdre un projet quand plusieurs binômes enregistrent en même temps.
+Pour écrire dans le Sheet, suis **toujours** `references/ajouter-une-ligne.md`. Un script ajoute les lignes : toi, tu déposes une demande.
 
 ## Le matin (11 h 55) : la fiche sujet
 
@@ -71,16 +71,14 @@ Vérifie enfin le point qui décide de tout : **les données sont-elles disponib
 Si le sujet est trop gros pour deux heures, dis-le et propose un morceau plus petit.
 
 Montre la fiche complète (modèle dans `references/fiches.md`), demande « On enregistre ? », puis :
-1. ajoute la ligne dans `Projets`, avec le statut `fiche` ;
-2. relis la ligne pour connaître son numéro ;
-3. crée dans Drive le dossier `P007 - titre court`, dans le dossier Projets (`dossier_projets_id`) ;
+1. dépose la demande pour l'onglet `Projets`, avec le statut `fiche`, selon `references/ajouter-une-ligne.md` ;
+2. dis « J'enregistre, ça prend une à deux minutes », et propose la **remontée** du matin pendant ce temps (voir plus bas) ;
+3. relis la ligne : tu y trouves le numéro et le lien du dossier, créés par le script ;
 4. crée dans ce dossier la fiche en Google Doc `P007 - fiche sujet` (HTML simple converti par Drive) ;
-5. écris les deux liens dans `dossier` et `fiche sujet`, puis **relis la ligne une seconde fois**. Si elle a disparu, ajoute-la de nouveau et renomme le dossier et la fiche avec le nouveau numéro ;
-6. annonce seulement maintenant : « C'est enregistré. Votre projet est **P007** : notez-le, il sert toute la journée. » Donne les deux liens.
+5. écris son lien dans `fiche sujet`, relis ;
+6. annonce : « C'est enregistré. Votre projet est **P007** : notez-le, il sert toute la journée. » Donne les deux liens.
 
 **Tu fais ces vérifications seul.** Ne demande jamais au binôme de vérifier le numéro ou le Sheet. Ne parle d'un problème que si l'enregistrement a vraiment échoué.
-
-Termine par une **remontée** (voir plus bas).
 
 ## 13 h 45 : le regard d'un autre binôme
 
@@ -154,7 +152,7 @@ Après la présentation, demande : « Que faut-il pour l'utiliser en vrai ? » �
 - **astuce** : une demande à Claude qui a bien marché, réutilisable ;
 - **envie d’aider** : une personne volontaire. Note son prénom **seulement si elle le demande**.
 
-Deux phrases au plus. La personne relit, valide, dit si elle veut une réponse. Ajoute la ligne dans `Remontées`. Une ou deux par binôme suffisent : s'ils refusent, n'insiste pas.
+Deux phrases au plus. La personne relit, valide, dit si elle veut une réponse. Dépose la demande pour l'onglet `Remontées`. Une ou deux par binôme suffisent : s'ils refusent, n'insiste pas.
 
 ## Le secours
 

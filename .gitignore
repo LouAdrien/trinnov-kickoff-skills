@@ -2,7 +2,8 @@
 .env
 *.csv
 *.xlsx
-config.json
+/config.json
+/skills/**/config.json
 __pycache__/
 /essai/
 /copies/

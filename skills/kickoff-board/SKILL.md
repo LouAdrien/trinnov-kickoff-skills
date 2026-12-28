@@ -6,7 +6,7 @@ description: "Fait le lien entre le Google Sheet central et le board FigJam des 
 # Les sujets, du Sheet au board et retour
 
 ## Configuration
-Lis `config.json` (lien du Sheet et du board). S'il contient « À_REMPLIR » ou s'il manque, demande les deux liens.
+Le lien du board est dans `config.json`. Trouve le Sheet comme dit au début de `references/ajouter-une-ligne.md`.
 
 Outils nécessaires : Google Sheets (ou Google Drive, en lecture) et Figma. Le compte Figma doit avoir un **siège « Full » payant** : l'offre gratuite s'arrête à 20 appels par mois. Fais donc **un seul appel** pour poser, et un seul pour relire.
 

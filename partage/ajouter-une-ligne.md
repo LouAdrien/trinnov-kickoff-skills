@@ -1,36 +1,36 @@
 # Écrire dans le Google Sheet central, sans perdre de ligne
 
-Plusieurs personnes écrivent en même temps. Quand deux ajouts tombent au même instant, Google peut en écraser un **sans message d'erreur**. D'où la règle : on ajoute, on relit, on vérifie sa clé.
+**Tu n'ajoutes jamais une ligne toi-même.** Tu déposes une demande dans un dossier Drive, et le script du Google Sheet l'inscrit. Il traite les demandes une par une, avec un verrou, et donne le numéro. Deux binômes peuvent donc enregistrer à la même seconde.
 
-Les noms d'outils sont ceux du connecteur Google Sheets. Ils peuvent varier un peu : cherche le plus proche.
+Les noms d'outils sont ceux des connecteurs Google Drive et Google Sheets. Ils peuvent varier un peu : cherche le plus proche.
+
+## Trouver le Sheet et les dossiers
+
+Les liens sont dans `config.json`. S'il manque ou contient « À_REMPLIR », cherche dans Google Drive le fichier `config-kickoff.json` (`search_files`, avec `title = 'config-kickoff.json'`) et lis-le : le script du Sheet l'a écrit. S'il y en a plusieurs, ou aucun, demande le lien du dossier du kickoff à l'animateur de la table.
 
 ## Ajouter une ligne
 
-1. **Une fois par conversation**, lis les onglets : `get_spreadsheet` avec `fields: ["sheets.properties"]`. Note le `sheetId` de l'onglet voulu.
-2. Fabrique une **clé unique** (voir les clés plus bas).
-3. Ajoute la ligne avec `update_spreadsheet`. La première valeur est la formule du numéro ; les autres sont du texte simple, dans l'ordre exact des colonnes, `""` pour une case vide :
+1. Fabrique une **clé unique** (voir les clés plus bas) et garde-la.
+2. **Dépose la demande** dans Drive avec `create_file` :
+   - `parentId` : `dossier_demandes_id`, trouvé dans la configuration ;
+   - `title` : la clé, par exemple `T3-K7QF.json` ;
+   - `contentMimeType` : `application/json`, et `disableConversionToGoogleType` : `true` ;
+   - `textContent` : l'onglet, puis une ou plusieurs lignes, avec les noms exacts des colonnes. Laisse de côté les colonnes vides.
 
 ```json
-{"requests": [{"appendCells": {"sheetId": 123456, "fields": "userEnteredValue", "rows": [{"values": [
-  {"userEnteredValue": {"formulaValue": "=ROW()-1"}},
-  {"userEnteredValue": {"stringValue": "T3-K7QF"}},
-  {"userEnteredValue": {"stringValue": "3"}}
-]}]}}]}
+{"onglet": "Projets", "lignes": [{"clé": "T3-K7QF", "table": "3", "binôme": "Camille et Noa", "sujet": "S012", "titre": "Comptes rendus", "statut": "fiche"}]}
 ```
 
-   L'onglet `Remontées` n'a pas de numéro : sa première valeur est directement la clé, en `stringValue`.
+   Ne donne ni `numéro` ni `dossier` : le script les remplit, et crée le dossier Drive du projet.
 
-4. **Relis** les colonnes A et B (`get_values`, par exemple `'Projets'!A:B` ; colonne A seule pour `Remontées`) et cherche ta clé :
-   - présente une fois : la ligne est à toi, son numéro est en colonne A ;
-   - absente : la ligne a été écrasée. Recommence à l'étape 3, avec la même clé, quatre essais au plus ;
-   - présente deux fois : garde la première, signale l'autre à l'organisation, ne supprime rien.
-5. **Relis une seconde fois, toi-même**, une dizaine de secondes plus tard, par exemple après avoir créé le dossier. Un ajout parti au même moment peut arriver juste après ta première lecture. N'annonce le numéro qu'après cette seconde lecture.
+3. Dis « J'enregistre, ça prend une à deux minutes », et **continue l'atelier** pendant ce temps.
+4. **Relis** les colonnes A et B (`get_values`, par exemple `'Projets'!A:B` ; colonne A seule pour `Remontées`) et cherche ta clé. Si tu peux exécuter du code, attends une minute avec `sleep 60`. Sinon, relis au message suivant.
+   - **Présente :** c'est enregistré. Le numéro est en colonne A, le lien du dossier dans `dossier`.
+   - **Absente après trois minutes :** regarde dans le dossier des demandes. Un fichier `REFUS - …` dit ce qui ne va pas : corrige et dépose une nouvelle demande, **avec la même clé**. Sinon, demande à l'organisation d'utiliser le menu **Kickoff > Traiter les demandes maintenant**.
 
-Ces vérifications se font **sans rien demander à la personne**.
+Ces vérifications se font **sans rien demander à la personne**. Déposer deux fois la même clé est sans risque : le script ne l'inscrit qu'une fois.
 
-**Toujours absente après quatre essais** : dis-le clairement, « ton projet n'est pas encore enregistré ». Garde la clé et le contenu dans la conversation, continue l'atelier, et réessaie au message suivant. N'annonce jamais un numéro que tu n'as pas relu dans le Sheet.
-
-Si `appendCells` est refusé : lis la colonne B jusqu'au bout, écris sur la première ligne vide avec `update_formulas`, puis fais les mêmes vérifications.
+Tant que tu n'as pas relu la ligne, le projet n'est pas enregistré : n'annonce aucun numéro, et garde la clé comme nom provisoire. N'utilise jamais `appendCells` pour aller plus vite : c'est ainsi qu'une ligne en efface une autre.
 
 ## Modifier une ligne
 

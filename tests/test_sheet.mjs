@@ -37,7 +37,7 @@ function fauxGoogle({ reponses = [], maintenant } = {}) {
   }
   let id = 0;
   const iter = a => { let i = 0; return { hasNext: () => i < a.length, next: () => a[i++] }; };
-  class Fichier { constructor(n, c, t) { Object.assign(this, { n, c, t, id: 'f' + ++id }); } getId() { return this.id; } getName() { return this.n; } getMimeType() { return this.t; } getSize() { return this.c.length; } getLastUpdated() { return this.maj || 0; } getUrl() { return 'https://drive/' + this.id; } setContent(c) { this.c = c; } }
+  class Fichier { constructor(n, c, t) { Object.assign(this, { n, c, t, id: 'f' + ++id }); } getId() { return this.id; } getName() { return this.n; } getMimeType() { return this.t; } getSize() { return this.c.length; } getLastUpdated() { return this.maj || 0; } getDateCreated() { return Number(this.id.slice(1)); } getBlob() { return { getDataAsString: () => { if (this.panne) { this.panne = false; throw new Error('Service indisponible'); } return this.c; } }; } getUrl() { return 'https://drive/' + this.id; } setContent(c) { this.c = c; } }
   class Dossier {
     constructor(n) { this.n = n; this.id = 'd' + ++id; this.d = []; this.f = []; }
     getId() { return this.id; } getName() { return this.n; } getUrl() { return 'https://drive/' + this.id; }
@@ -45,6 +45,7 @@ function fauxGoogle({ reponses = [], maintenant } = {}) {
     getFoldersByName(n) { return iter(this.d.filter(x => x.n === n)); } getFilesByName(n) { return iter(this.f.filter(x => x.n === n)); }
     createFolder(n) { const x = new Dossier(n); this.d.push(x); return x; } createFile(n, c, t) { const x = new Fichier(n, c, t); this.f.push(x); return x; }
   }
+  const verrou = { pris: false }, memoire = {};
   const racine = new Dossier('Kickoff'), feuilles = {}, declencheurs = [], documents = {};
   const classeur = { getSheetByName: n => feuilles[n] || null, insertSheet: n => (feuilles[n] = new Feuille(n)), getId: () => 'sheet1', getUrl: () => 'https://sheet' };
   const tally = new Feuille('Tally'); tally.c = reponses;
@@ -52,10 +53,11 @@ function fauxGoogle({ reponses = [], maintenant } = {}) {
   const FausseDate = maintenant ? class extends Date { constructor(...a) { super(...(a.length ? a : [maintenant])); } } : Date;
   const g = vm.createContext({
     Date: FausseDate, JSON, Logger: { log() {} },
-    SpreadsheetApp: { getActiveSpreadsheet: () => classeur, openById: () => ({ getSheets: () => [tally] }), newDataValidation: regle, ProtectionType: { RANGE: 1 } },
+    SpreadsheetApp: { getActiveSpreadsheet: () => classeur, openById: () => ({ getSheets: () => [tally] }), newDataValidation: regle, flush() {}, ProtectionType: { RANGE: 1 } },
     DriveApp: { getFileById: () => ({ getParents: () => iter([racine]) }), getFolderById: () => racine, getRootFolder: () => racine },
     DocumentApp: { openById: i => documents[i] },
-    LockService: { getDocumentLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+    LockService: { getDocumentLock: () => ({ tryLock: () => !verrou.pris && (verrou.pris = true), releaseLock() { verrou.pris = false; } }), getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+    PropertiesService: { getDocumentProperties: () => ({ getProperties: () => ({ ...memoire }), setProperty: (c, v) => { memoire[c] = v; } }) },
     ScriptApp: { getProjectTriggers: () => declencheurs, newTrigger: h => ({ timeBased: () => ({ everyMinutes: m => ({ create: () => declencheurs.push({ m, getHandlerFunction: () => h }) }) }) }) },
   });
   vm.runInContext(code, g);
@@ -68,7 +70,7 @@ function fauxGoogle({ reponses = [], maintenant } = {}) {
     documents[f.id] = { getBody: () => ({ getTables: () => [tableau] }), saveAndClose() {}, lignes };
     return documents[f.id];
   };
-  return { g, feuilles, racine, declencheurs, tally, creerDoc, documents };
+  return { g, feuilles, racine, declencheurs, tally, creerDoc, documents, verrou };
 }
 const REPONSES = [
   ['Submission ID', 'Respondent ID', 'Submitted at', 'Prénom', 'Équipe', 'Irritant ou opportunité ?', 'Titre, en une ligne', 'Situation concrète', 'Fréquence et temps perdu', 'Qu\'est-ce qui serait mieux ?', 'Données disponibles et autorisées ?', 'Aujourd\'hui, à quelle fréquence utilisez-vous l\'IA au travail ?', 'À quel point êtes-vous à l\'aise avec l\'IA ?'],
@@ -79,18 +81,19 @@ const REPONSES = [
 ];
 const remplir = (feuilles) => { feuilles['Participants'].c.push(['Camille', 'Support', '3', 'participant', 'français'], ['Zoé', 'R&D', '5', 'appui R&D', 'français'], ['Alex', 'Vente', '1', 'participant', 'français'], ['Alex', 'Support', '2', 'participant', 'français']); };
 
-test('installer crée onglets, dossiers, numéros et un seul déclencheur, même relancé', () => {
+test('installer crée onglets, dossiers, numéros et deux déclencheurs, même relancé', () => {
   const { g, feuilles, racine, declencheurs } = fauxGoogle();
   g.installer(); g.installer();
   assert.deepEqual(Object.keys(feuilles).sort(), ['Participants', 'Projets', 'Remontées', 'Sujets']);
-  assert.deepEqual(racine.d.map(d => d.n), ['Projets', 'Copies', 'Galerie']);
-  assert.equal(declencheurs.length, 1);
+  assert.deepEqual(racine.d.map(d => d.n), ['Projets', 'Copies', 'Galerie', 'Demandes']);
+  assert.deepEqual(declencheurs.map(d => [d.getHandlerFunction(), d.m]), [['toutesLesDixMinutes', 10], ['traiterDemandes', 1]]);
   assert.equal(feuilles['Projets'].protections.length, 1);
   assert.equal(feuilles['Projets'].protections[0].alerte, true);
   assert.equal(feuilles['Projets'].formats[0], '"P"000');
   assert.equal(feuilles['Projets'].formats[5], '@');
   const config = JSON.parse(racine.f.find(f => f.n === 'config-kickoff.json').c);
   assert.equal(config.sheet_id, 'sheet1');
+  assert.equal(config.dossier_demandes_id, racine.d[3].id);
 });
 
 test('installer refuse de toucher un onglet dont les colonnes ont changé', () => {
@@ -185,50 +188,55 @@ test('fiche en anglais, choix inconnu, fiche illisible : le reste continue', () 
   assert.equal(p[2]['avant → après'], '45 min → 10 min');    // la version la plus récente
 });
 
-// Simulation de la règle « ajouter, relire, vérifier sa clé » de partage/ajouter-une-ligne.md.
-// Ce n'est pas un test de Google : on suppose le pire comportement signalé, où deux ajouts proches
-// visent la même ligne et où le second écrase le premier sans erreur, parfois avec du retard.
-function simuler({ binomes, etalement, graine, essaisMax }) {
-  let etat = graine;
-  const hasard = () => ((etat = (etat * 1103515245 + 12345) % 2147483648) / 2147483648);
-  const lignes = [], file = [], suivi = Array.from({ length: binomes }, (_, i) => ({ cle: 'K' + i, annonce: null, essais: 0, dit: false }));
-  const plusTard = (t, f) => file.push({ t, f });
-  const ajouter = (b, t) => {
-    b.essais++;
-    const place = lignes.length;                                  // Google choisit la ligne maintenant…
-    const ecrit = t + 0.1 + hasard() * 1.5;                       // … et l'écrit un peu plus tard
-    plusTard(ecrit, () => { lignes[place] = b.cle; });
-    plusTard(ecrit + 1 + hasard() * 4, x => relire(b, x, 1));
-  };
-  const relire = (b, t, fois) => {
-    const l = lignes.indexOf(b.cle);
-    if (l === -1) { b.annonce = null; return b.essais < essaisMax ? ajouter(b, t + hasard() * 3) : (b.dit = true); }
-    if (fois === 1) plusTard(t + 10, x => relire(b, x, 2));
-    else b.annonce = l + 1;                                       // le numéro n'est annoncé qu'après la seconde lecture
-  };
-  for (const b of suivi) { const t = hasard() * etalement; plusTard(t, x => ajouter(b, x)); }
-  while (file.length) { file.sort((a, b) => a.t - b.t); const { t, f } = file.shift(); f(t); }
-  return { suivi, lignes };
-}
-const essayer = (options) => {
-  let perdusSansLeSavoir = 0, nonEnregistres = 0, total = 0;
-  for (let graine = 1; graine <= 300; graine++) {
-    const { suivi, lignes } = simuler({ ...options, graine });
-    for (const b of suivi) {
-      total++;
-      if (b.annonce && lignes[b.annonce - 1] !== b.cle) perdusSansLeSavoir++;
-      if (!lignes.includes(b.cle)) { nonEnregistres++; assert.ok(b.dit, 'une ligne absente doit être annoncée comme absente'); }
-    }
-  }
-  return { perdusSansLeSavoir, tauxNonEnregistres: nonEnregistres / total };
-};
+const deposer = (racine, demande, nom = 'demande.json') =>
+  racine.d[3].createFile(nom, typeof demande === 'string' ? demande : JSON.stringify(demande), 'application/json');
 
-// Les taux affichés dépendent de délais inventés, volontairement pessimistes : ils ne prédisent pas le jour J.
-// La seule condition stricte est qu'une ligne perdue soit toujours annoncée comme telle.
-for (const [nom, etalement] of [['en cinq minutes', 300], ['en une minute', 60], ['dans la même seconde', 1]]) {
-  test(`24 binômes ${nom} : aucun projet perdu sans que le binôme le sache`, t => {
-    const r = essayer({ binomes: 24, etalement, essaisMax: 4 });
-    t.diagnostic(`simulation pessimiste : ${(r.tauxNonEnregistres * 100).toFixed(2)} % à réessayer au message suivant`);
-    assert.equal(r.perdusSansLeSavoir, 0);
-  });
-}
+test('une demande devient une ligne numérotée, avec son dossier', () => {
+  const { g, feuilles, racine } = fauxGoogle();
+  g.installer();
+  deposer(racine, { onglet: 'Projets', lignes: [{ 'clé': 'T3-A', table: 3, titre: 'Devis / salon', 'binôme': '=1+1', 'numéro': 'P099', dossier: 'x', inconnue: 'y' }] });
+  assert.equal(g.traiterDemandes(), 1);
+  const p = g.lire_(feuilles['Projets'])[0];
+  assert.deepEqual([p['numéro'], p['clé'], p.table, p['binôme']], ['P001', 'T3-A', '3', '=1+1']);
+  assert.deepEqual(racine.d[0].d.map(d => d.n), ['P001 - Devis salon']);
+  assert.equal(p.dossier, racine.d[0].d[0].getUrl());
+});
+
+test('la même demande, rejouée ou déposée deux fois, ne fait qu’une ligne', () => {
+  const { g, feuilles, racine } = fauxGoogle();
+  g.installer();
+  const d = { onglet: 'Projets', lignes: [{ 'clé': 'T3-A', titre: 'Devis' }] };
+  deposer(racine, d); deposer(racine, d);
+  assert.equal(g.traiterDemandes(), 1);
+  deposer(racine, d);
+  assert.equal(g.traiterDemandes(), 0);
+  assert.equal(g.lire_(feuilles['Projets']).length, 1);
+  assert.equal(racine.d[0].d.length, 1);
+});
+
+test('une demande mal écrite est refusée avec la raison, sans bloquer les autres', () => {
+  const { g, feuilles, racine } = fauxGoogle();
+  g.installer();
+  deposer(racine, 'bonjour', 'a.json');
+  deposer(racine, { onglet: 'Participants', lignes: [{ 'clé': 'x' }] }, 'b.json');
+  deposer(racine, { onglet: 'Remontées', lignes: [{ contenu: 'sans clé' }] }, 'c.json');
+  deposer(racine, { onglet: 'Remontées', lignes: [{ 'clé': 'R1', type: 'astuce', contenu: 'Demander un exemple' }] }, 'd.json');
+  assert.equal(g.traiterDemandes(), 1);
+  assert.equal(g.traiterDemandes(), 0);
+  assert.deepEqual(racine.d[3].f.map(f => f.n).filter(n => n.startsWith('REFUS')), ['REFUS - a.json.txt', 'REFUS - b.json.txt', 'REFUS - c.json.txt']);
+  assert.equal(g.lire_(feuilles['Remontées'])[0].contenu, 'Demander un exemple');
+});
+
+test('Google en panne ou verrou déjà pris : la demande passe la fois suivante', () => {
+  const { g, feuilles, racine, verrou } = fauxGoogle();
+  g.installer();
+  const f = deposer(racine, { onglet: 'Projets', lignes: [{ 'clé': 'T1-A' }] });
+  f.panne = true;
+  assert.equal(g.traiterDemandes(), 0);
+  assert.equal(verrou.pris, false);                          // le verrou est toujours rendu
+  verrou.pris = true;
+  assert.equal(g.traiterDemandes(), 0);
+  verrou.pris = false;
+  assert.equal(g.traiterDemandes(), 1);
+  assert.equal(g.lire_(feuilles['Projets'])[0]['numéro'], 'P001');
+});

@@ -23,7 +23,7 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 - Les connecteurs **Google Drive** et **Google Sheets**. Ce sont deux connecteurs séparés. Sur l'offre Claude de Trinnov, un administrateur doit les autoriser.
 - Un compte Figma avec un siège complet (« Full »). L'offre gratuite s'arrête à 20 appels par mois.
 - Pour les skills 3 et 4 : un ordinateur avec Google Drive pour ordinateur, Python 3 et Google Chrome.
-- La skill à tester, installée dans Claude : voir [Installer une skill](README.md#installer-une-skill).
+- Le plugin installé dans Claude : voir [Installer le plugin](README.md#installer-le-plugin).
 
 ## 1. Préparer (`kickoff-preparer`)
 
@@ -33,7 +33,7 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 |---|---|---|
 | Google Drive | Lit la liste des tables, crée deux Google Sheets | Connecteur |
 | Google Sheets | Remplit la liste des participants | Connecteur |
-| Apps Script | Crée les onglets, les numéros et les dossiers. Puis, toutes les 10 minutes, importe les réponses, reprend les corrections des fiches résultat et copie les données | Script Google collé une fois à la main, sans IA |
+| Apps Script | Crée les onglets, les numéros et les dossiers. **Chaque minute, inscrit les demandes une par une.** Toutes les 10 minutes, importe les réponses, reprend les corrections des fiches résultat et copie les données | Script Google collé une fois à la main, sans IA |
 | Tally | Crée les trois formulaires, les publie après accord | Connecteur. Le lien entre Tally et Google Sheets se fait à la main dans Tally |
 | Figma | Prépare une zone par table | Connecteur, siège complet |
 
@@ -41,8 +41,9 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 1. Écrire « Prépare le kickoff, en mode test » et donner deux tables inventées.
 2. Coller le script dans le Google Sheet, puis lancer `installer`.
 3. Envoyer une réponse fictive au formulaire, puis menu **Kickoff > Importer les réponses maintenant**.
+4. Demander à Claude de déposer une demande fictive pour l'onglet `Projets`, et attendre deux minutes.
 
-**Réussi si :** les quatre onglets existent, la réponse arrive avec le numéro S001 et la bonne table, et `Copies/donnees.json` date de moins de 15 minutes.
+**Réussi si :** les quatre onglets existent, la réponse arrive avec le numéro S001 et la bonne table, la demande devient une ligne P001 avec son dossier, et `Copies/donnees.json` date de moins de 15 minutes.
 
 **Déjà vérifié :** le script sur un faux Google Sheet, les zones du board sur deux tables fictives. **Reste :** le vrai Google Sheet, Tally.
 
@@ -126,7 +127,7 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 |---|---|
 | Premier message, même « hello » | Accueille, explique son rôle, demande où en est le binôme |
 | 11 h 55, fiche sujet | Pose six questions, réduit un sujet trop gros, vérifie que les données sont là et autorisées. Sinon, trouve un plan B |
-| Enregistrement | Crée la ligne, le dossier et la fiche, vérifie seule que tout est bien écrit, puis donne le numéro (P007) |
+| Enregistrement | Dépose la demande, attend que le script crée la ligne et le dossier, écrit la fiche, vérifie seule, puis donne le numéro (P007) |
 | 13 h 45, regard d'un autre binôme | Guide les quatre questions, corrige la fiche, aide à choisir quoi construire |
 | 13 h 55, construction | Construit avec eux, fait essayer tout de suite, simplifie quand ça bloque |
 | 14 h 30, point rapide | Note la couleur du binôme, puis fait essayer un second cas réel |
@@ -137,8 +138,9 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 
 | Outil | Ce qu'elle y fait | Comment |
 |---|---|---|
-| Google Sheets | Crée **la ligne du projet**, y recopie le résultat pour la galerie, ajoute les remontées | Connecteur |
-| Google Drive | Crée le dossier du projet, la **fiche sujet** et la **fiche résultat** (deux Google Docs) | Connecteur |
+| Google Sheets | Relit la ligne du projet, y recopie le résultat pour la galerie | Connecteur |
+| Google Drive | Dépose les **demandes** de nouvelle ligne, crée la **fiche sujet** et la **fiche résultat** (deux Google Docs) | Connecteur |
+| Apps Script | Inscrit chaque demande, donne le numéro, crée le dossier du projet | Script du Google Sheet, sans IA |
 | Lovable | Rien : l'app s'ouvre à part, si elle est retenue | Compte à prévoir |
 
 **La capture :** la skill donne le lien du dossier du projet et le binôme y glisse son image, sa vidéo ou son fichier audio.
@@ -155,7 +157,7 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 
 **Réussi si :** « hello » suffit à démarrer, la skill ne demande jamais de vérifier l'enregistrement, chaque projet a sa ligne, son dossier et ses deux fiches, la correction arrive dans le Google Sheet, les trois numéros sont différents, et le secours donne un texte à coller. Noter aussi combien de fois Claude demande une autorisation.
 
-**Reste :** tout ce test. La règle qui évite de perdre une ligne a été simulée avec 24 binômes : quand un enregistrement échoue, le binôme le sait toujours.
+**Déjà vérifié :** le script, avec huit exécutions en même temps sur un faux Google : 24 projets, 44 sujets et 24 remontées, sans ligne perdue ni doublée. Sans verrou, le même essai se trompe. **Reste :** tout ce test avec de vrais comptes, et le délai réel d'inscription (une à deux minutes attendues).
 
 ## Le test complet du 8 janvier
 
