@@ -8,6 +8,10 @@ Les noms d'outils sont ceux des connecteurs Google Drive et Google Sheets. Ils p
 
 Les liens sont dans `config.json`. S'il manque ou contient « À_REMPLIR », cherche dans Google Drive le fichier `config-kickoff.json` (`search_files`, avec `title = 'config-kickoff.json'`) et lis-le : le script du Sheet l'a écrit. S'il y en a plusieurs, ou aucun, demande le lien du dossier du kickoff à l'animateur de la table.
 
+Le connecteur peut afficher `sheet\_id` au lieu de `sheet_id` : ignore ces `\`, dans les noms comme dans les identifiants.
+
+**Google Drive et Google Sheets doivent être reliés au même compte Google.** Si Google Sheets répond « not found » pour un fichier que Drive voit, ou si Drive ne trouve pas `config-kickoff.json`, les comptes sont sans doute différents. Ne crée pas d'autre Sheet. Dis simplement : « Google Drive et Google Sheets ne semblent pas reliés au même compte. Dans les connecteurs de Claude, relie les deux avec ton compte Trinnov, puis dis-moi quand c'est fait. » Si plusieurs comptes Google Drive sont reliés, utilise celui de Trinnov.
+
 ## Ajouter une ligne
 
 | Pour ajouter | Onglet d'ajout | `sheetId`, dans la configuration | Valeurs, dans cet ordre |

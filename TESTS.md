@@ -1,6 +1,6 @@
 # Skills : liens avec les outils et tests
 
-Une première version des six skills est écrite. Les programmes ont été essayés sur des données fictives. **Rien n'a encore été essayé avec un vrai compte Google ou Tally de Trinnov** : c'est l'objet des tests ci-dessous.
+Une première version des six skills est écrite. Les programmes ont été essayés sur des données fictives. Le vrai Google Sheet et ses dossiers ont été créés le 28 décembre 2026 avec un compte Trinnov : les formules sont acceptées par Google Sheets en français, et la configuration est lue depuis Drive. **Aucune ligne n'y a encore été ajoutée, et Tally et le script Google n'ont pas été essayés** : c'est l'objet des tests ci-dessous.
 
 La constitution des tables et des groupes est déjà faite. Les skills partent de cette liste.
 
@@ -19,7 +19,7 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 
 ## Avant de tester
 
-- Un dossier Google Drive « TEST kickoff », avec des données inventées seulement.
+- Un dossier Google Drive « TEST kickoff », séparé du vrai dossier, avec une **copie** du Google Sheet et des données inventées seulement. Ne pas faire d'essai dans le vrai fichier.
 - Les connecteurs **Google Drive** et **Google Sheets**. Ce sont deux connecteurs séparés. Sur l'offre Claude de Trinnov, un administrateur doit les autoriser.
 - Un compte Figma avec un siège complet (« Full »). L'offre gratuite s'arrête à 20 appels par mois.
 - Pour les skills 3 et 4 : un ordinateur avec Google Drive pour ordinateur, Python 3 et Google Chrome.
@@ -45,7 +45,7 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 
 **Réussi si :** les six onglets existent, la réponse arrive avec le numéro S001 et la bonne table, le projet apparaît en P001 en quelques secondes, et `Copies/donnees.json` date de moins de 15 minutes.
 
-**Déjà vérifié :** le script sur un faux Google Sheet, les zones du board sur deux tables fictives. **Reste :** le vrai Google Sheet, en français, et Tally.
+**Déjà vérifié :** le script sur un faux Google Sheet, les formules acceptées dans un vrai Google Sheet en français, les zones du board sur deux tables fictives. **Reste :** un ajout réel, plusieurs ajouts en même temps, le script sur un compte Trinnov, et Tally.
 
 ## 2. Remplir le board (`kickoff-board`)
 

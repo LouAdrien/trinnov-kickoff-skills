@@ -11,7 +11,7 @@ sont copiées dans chaque skill qui écrit dans le Google Sheet.
 import json, pathlib, re, shutil, sys, tempfile, zipfile
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "0.5.0"
+VERSION = "0.5.1"
 ZIP = "kickoff-toutes-les-skills.zip"
 AVEC_CONFIG = {"kickoff-atelier", "kickoff-table", "kickoff-board"}
 AVEC_ECRITURE = {"kickoff-atelier", "kickoff-table", "kickoff-board", "kickoff-preparer"}

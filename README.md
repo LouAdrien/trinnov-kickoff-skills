@@ -63,7 +63,7 @@ Vous participez à un atelier ? Seule la première vous concerne.
 | Claude répond sans utiliser la skill | Écrivez « Utilise la skill kickoff-atelier », dans une nouvelle conversation |
 | Pas de bouton **Add** ou **Upload plugin** | Votre administrateur a sans doute bloqué l'ajout personnel : voir « Installer pour toute l'équipe » |
 | Le fichier est refusé | Reprenez le ZIP d'origine, sans l'ouvrir |
-| Claude ne trouve pas le Google Sheet | Vérifiez les deux connecteurs, et que votre compte Google a accès au dossier du kickoff. Sinon, donnez-lui le lien du dossier |
+| Claude ne trouve pas le Google Sheet | Vérifiez que Google Drive et Google Sheets sont reliés **au même compte**, celui de Trinnov, et que ce compte a accès au dossier du kickoff. Sinon, donnez-lui le lien du dossier |
 
 **Nouvelle version :** avec la façon 2, elle arrive par la marketplace (bouton **Check for updates** pour ne pas attendre). Avec le ZIP, supprimez le plugin et ajoutez le nouveau fichier.
 
@@ -76,7 +76,7 @@ Réservé à un administrateur Claude. Les participants n'ont alors rien à inst
 
 La synchronisation automatique avec GitHub demande un dépôt **privé** : [les dépôts publics sont refusés](https://support.claude.com/en/articles/13837433-manage-plugins-for-your-organization) pour une organisation. Ce dépôt est public, donc il faut passer par le ZIP.
 
-Chacun doit quand même relier son compte Google.
+Chacun doit quand même relier Google Drive et Google Sheets, **les deux avec son compte Trinnov**.
 
 ### Pour qu'un simple « hello » suffise
 
