@@ -210,6 +210,13 @@ class Coherence(unittest.TestCase):
             for nom, version in paquet[groupe].items():
                 self.assertRegex(version, r"^\d+\.\d+\.\d+$", nom)
 
+    def test_installer_node(self):
+        """Une seule version de Node, prise sur nodejs.org et vérifiée, pour Mac et Windows."""
+        md = (RACINE / "skills/kickoff-atelier/references/installer-node.md").read_text(encoding="utf-8")
+        self.assertEqual(len(set(re.findall(r"v\d+\.\d+\.\d+", md))), 1)
+        self.assertEqual(len(set(re.findall(r"\b[0-9a-f]{64}\b", md))), 4)
+        self.assertEqual(set(re.findall(r"https://([^/\s\"]+)", md)) - {"nodejs.org.", "nodejs.org,"}, {"nodejs.org"})
+
     def test_marketplace(self):
         m = json.loads((RACINE / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
         plugin = RACINE / m["plugins"][0]["source"] / ".claude-plugin/plugin.json"
