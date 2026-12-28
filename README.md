@@ -101,7 +101,7 @@ Pour la personne qui gère ce dépôt :
 
 - **Les liens Google** sont trouvés tout seuls : le script du Google Sheet les écrit dans `config-kickoff.json`, dans le dossier Drive du kickoff, et les skills lisent ce fichier. Pour les mettre directement dans le plugin, copier `config.exemple.json` en `config.json`, le remplir, puis lancer `python3 scripts/construire.py`. Le ZIP arrive dans `dist/`.
 - **Après une modification** dans `skills/` ou `partage/`, monter `VERSION` dans `scripts/construire.py`, puis lancer `python3 scripts/construire.py --public`. Cela refait le ZIP de `telecharger/` et le dossier `plugin/`, utilisé par la façon 2. Ne pas modifier `plugin/` à la main.
-- **L'ajout des lignes** dans le Google Sheet est fait par un script, [kickoff.gs](skills/kickoff-preparer/assets/kickoff.gs), qui traite les demandes une par une. La façon de déposer une demande est dans [partage/ajouter-une-ligne.md](partage/ajouter-une-ligne.md).
+- **L'ajout d'une ligne** se fait en un seul appel : Claude crée une ligne neuve et la remplit, sans toucher aux autres. Une formule donne le numéro. L'appel exact est dans [partage/ajouter-une-ligne.md](partage/ajouter-une-ligne.md), les formules dans [kickoff.gs](skills/kickoff-preparer/assets/kickoff.gs).
 
 **Ce dépôt est public.** N'y mettez ni nom de participant, ni réponse au formulaire, ni clé d'accès, ni lien vers le Google Sheet ou le dossier Drive. `config.json` et `dist/` restent sur votre ordinateur.
 

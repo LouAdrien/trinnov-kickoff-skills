@@ -109,7 +109,8 @@ def lire_source(source):
     if source.is_dir():
         donnees = {}
         for nom in ONGLETS:
-            f = next((f for f in sorted(source.glob("*.csv")) if simple(nom) in simple(f.stem)), None)
+            # Google nomme chaque export « Titre du Sheet - Onglet.csv », et le titre contient déjà « projets ».
+            f = next((f for f in sorted(source.glob("*.csv")) if simple(f.stem.split(" - ")[-1]) == simple(nom)), None)
             if f:
                 with open(f, encoding="utf-8-sig", newline="") as flux:
                     donnees[nom] = en_lignes(list(csv.reader(flux)), nom)

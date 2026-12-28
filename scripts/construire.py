@@ -11,10 +11,10 @@ sont copiées dans chaque skill qui écrit dans le Google Sheet.
 import json, pathlib, re, shutil, sys, tempfile, zipfile
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 ZIP = "kickoff-toutes-les-skills.zip"
 AVEC_CONFIG = {"kickoff-atelier", "kickoff-table", "kickoff-board"}
-AVEC_ECRITURE = {"kickoff-atelier", "kickoff-table", "kickoff-board"}
+AVEC_ECRITURE = {"kickoff-atelier", "kickoff-table", "kickoff-board", "kickoff-preparer"}
 IGNORES = {"__pycache__", ".DS_Store"}
 
 
@@ -70,6 +70,6 @@ if __name__ == "__main__":
     config = json.loads((RACINE / "config.exemple.json" if public or not reelle.exists() else reelle).read_text(encoding="utf-8"))
     archive = construire(RACINE / ("telecharger" if public else "dist"), config, RACINE / "plugin" if public else None)
     print(archive.relative_to(RACINE))
-    vides = [k for k, v in config.items() if "REMPLIR" in v]
+    vides = [k for k, v in config.items() if "REMPLIR" in str(v)]
     if vides and not public:
         print("Liens à remplir dans config.json : " + ", ".join(vides) + ". Les skills les chercheront dans Google Drive en attendant.")

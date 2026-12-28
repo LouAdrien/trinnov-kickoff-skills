@@ -4,10 +4,11 @@
  * À coller une seule fois dans le Sheet : Extensions > Apps Script, puis exécuter « installer ».
  * Il crée les onglets, les listes de choix, les numéros automatiques et les dossiers Drive.
  *
- * Toutes les minutes, il traite les demandes d'enregistrement déposées par Claude dans « Demandes ».
- * C'est le seul à ajouter des lignes, une exécution à la fois : deux binômes ne peuvent pas s'effacer.
+ * Les nouvelles lignes n'attendent pas ce script. Claude crée une ligne en haut de « Nouveaux projets » ou de
+ * « Nouveaux sujets » et la remplit dans le même appel : il ne touche jamais une ligne existante. Des formules
+ * donnent le numéro selon l'ordre d'arrivée et affichent la ligne dans « Projets » ou « Sujets », où elle ne bouge plus.
  *
- * Ensuite, toutes les 10 minutes, il range les réponses Tally dans « Sujets »,
+ * Toutes les 10 minutes, il range les réponses Tally dans « Sujets »,
  * reprend les corrections faites dans les fiches résultat (Google Docs)
  * et écrit une copie complète des données dans le dossier « Copies ».
  *
@@ -50,6 +51,15 @@ var CHOIX = {
     'réponse souhaitée': ['oui', 'non'] }
 };
 
+// Onglets où l'on ajoute : la ligne la plus récente est en haut. « lignes » : nombre de numéros prêts d'avance.
+var INSCRIPTIONS = {
+  'Projets': { onglet: 'Nouveaux projets', lignes: 150,
+    colonnes: ['clé', 'table', 'binôme', 'appui R&D', 'sujet', 'titre', 'statut'] },
+  'Sujets': { onglet: 'Nouveaux sujets', lignes: 500,
+    colonnes: ['clé', 'titre', 'type', 'situation', 'fréquence et temps perdu', 'ce qui serait mieux',
+      'données', 'proposé par', 'équipe', 'table', 'source'] }
+};
+
 // Lettre du numéro automatique. Le numéro vient de la place de la ligne : ligne 2 = 001.
 var PREFIXES = { 'Sujets': 'S', 'Projets': 'P' };
 
@@ -84,7 +94,6 @@ var QUESTIONS = {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Kickoff')
     .addItem('Installer ou réparer', 'installer')
-    .addItem('Traiter les demandes maintenant', 'traiterDemandes')
     .addItem('Importer les réponses maintenant', 'importerSujets')
     .addItem('Copier les données maintenant', 'exporter')
     .addToUi();
@@ -93,11 +102,11 @@ function onOpen() {
 function installer() {
   var classeur = SpreadsheetApp.getActiveSpreadsheet();
   Object.keys(COLONNES).forEach(function (nom) { installerOnglet_(classeur, nom); });
+  Object.keys(INSCRIPTIONS).forEach(function (nom) { installerInscriptions_(classeur, nom); });
   var racine = dossierRacine_(classeur);
   var dossiers = {};
-  ['Projets', 'Copies', 'Galerie', 'Demandes'].forEach(function (nom) { dossiers[nom] = sousDossier_(racine, nom); });
-  installerDeclencheur_('toutesLesDixMinutes', REGLAGES.MINUTES);
-  installerDeclencheur_('traiterDemandes', 1);
+  ['Projets', 'Copies', 'Galerie'].forEach(function (nom) { dossiers[nom] = sousDossier_(racine, nom); });
+  installerDeclencheur_();
   // Les skills lisent ce fichier dans Drive pour trouver le Sheet et les dossiers.
   var config = {
     sheet_id: classeur.getId(),
@@ -105,7 +114,9 @@ function installer() {
     dossier_kickoff_url: racine.getUrl(),
     dossier_projets_id: dossiers.Projets.getId(),
     dossier_projets_url: dossiers.Projets.getUrl(),
-    dossier_demandes_id: dossiers.Demandes.getId()
+    feuille_nouveaux_projets: classeur.getSheetByName(INSCRIPTIONS['Projets'].onglet).getSheetId(),
+    feuille_nouveaux_sujets: classeur.getSheetByName(INSCRIPTIONS['Sujets'].onglet).getSheetId(),
+    feuille_remontees: classeur.getSheetByName('Remontées').getSheetId()
   };
   ecrireFichier_(racine, 'config-kickoff.json', JSON.stringify(config, null, 2));
   Logger.log(JSON.stringify(config, null, 2));
@@ -113,8 +124,8 @@ function installer() {
   return config;
 }
 
-function installerOnglet_(classeur, nom) {
-  var colonnes = COLONNES[nom];
+/** Écrit les titres des colonnes. S'arrête sans rien changer si quelqu'un les a modifiés. */
+function entete_(classeur, nom, colonnes) {
   var feuille = classeur.getSheetByName(nom) || classeur.insertSheet(nom);
   var entete = feuille.getRange(1, 1, 1, colonnes.length);
   var actuelle = entete.getDisplayValues()[0];
@@ -122,12 +133,20 @@ function installerOnglet_(classeur, nom) {
   if (differente) throw new Error('Onglet « ' + nom + ' » : les colonnes ont changé. Rien n’a été modifié.');
   entete.setValues([colonnes]).setFontWeight('bold').setBackground('#1F2A44').setFontColor('#FFFFFF');
   feuille.setFrozenRows(1);
-  var lignes = feuille.getMaxRows() - 1;
+  feuille.getRange(2, 1, feuille.getMaxRows() - 1, colonnes.length).setVerticalAlignment('top').setWrap(true);
+  return feuille;
+}
+
+function installerOnglet_(classeur, nom) {
+  var colonnes = COLONNES[nom], feuille = entete_(classeur, nom, colonnes), lignes = feuille.getMaxRows() - 1;
+  var calculees = INSCRIPTIONS[nom] ? INSCRIPTIONS[nom].colonnes.concat('numéro') : [];
   // Tout en texte : « 1/2 » ou « 10-12 » ne doit pas devenir une date, ni « = » une formule.
-  feuille.getRange(2, 1, lignes, colonnes.length).setNumberFormat('@').setVerticalAlignment('top').setWrap(true);
+  // Sauf les colonnes calculées : une formule écrite dans une case de texte ne serait pas calculée.
+  colonnes.forEach(function (colonne, i) {
+    if (calculees.indexOf(colonne) === -1) feuille.getRange(2, i + 1, lignes, 1).setNumberFormat('@');
+  });
   if (PREFIXES[nom]) {
-    var numeros = feuille.getRange(2, 1, lignes, 1);
-    numeros.setNumberFormat('"' + PREFIXES[nom] + '"000').setFontWeight('bold');
+    feuille.getRange(2, 1, lignes, 1).setNumberFormat('"' + PREFIXES[nom] + '"000').setFontWeight('bold');
     var dejaProtege = feuille.getProtections(SpreadsheetApp.ProtectionType.RANGE).length > 0;
     if (!dejaProtege) {
       feuille.getRange(1, 1, feuille.getMaxRows(), 2).protect()
@@ -141,8 +160,44 @@ function installerOnglet_(classeur, nom) {
   });
 }
 
-/** Ajoute dans « Sujets » les réponses Tally qui n'y sont pas encore. Renvoie le nombre d'ajouts. */
+/** Prépare l'onglet où l'on ajoute, et les formules qui affichent chaque ajout à sa place définitive. */
+function installerInscriptions_(classeur, nom) {
+  var i = INSCRIPTIONS[nom], ajouts = entete_(classeur, i.onglet, i.colonnes);
+  ajouts.getRange(2, 1, ajouts.getMaxRows() - 1, i.colonnes.length).setNumberFormat('@');
+  ajouts.getRange(1, 1).setNote('Une ligne par ajout, la plus récente en haut. Ne pas trier, ne pas supprimer de ligne.');
+  // Dernière ligne remplie. Placée sur la ligne 1, elle ne bouge pas quand on ajoute une ligne en dessous.
+  ajouts.getRange(1, i.colonnes.length + 1).setFormulas([['=MAX(FILTER(ROW(A:A);A:A<>""))']]);
+  var cible = classeur.getSheetByName(nom);
+  var dejaLa = cible.getRange(2, 1, i.lignes, 1).getFormulas().filter(function (l) { return l[0]; }).length;
+  if (dejaLa >= i.lignes) return; // déjà prêt : on ne touche pas aux cases corrigées depuis
+  // Le numéro en dernier : s'il est là, le reste de la ligne l'est aussi.
+  i.colonnes.concat('numéro').forEach(function (colonne) {
+    var formules = [];
+    for (var ligne = dejaLa + 2; ligne < i.lignes + 2; ligne++) formules.push([formule_(i, colonne, ligne)]);
+    cible.getRange(dejaLa + 2, COLONNES[nom].indexOf(colonne) + 1, formules.length, 1).setFormulas(formules);
+  });
+}
+
+/**
+ * Le premier ajout est tout en bas, le plus récent en haut. On compte donc depuis le bas : le rang d'un ajout
+ * dépend seulement de ceux qui sont arrivés avant lui, et son numéro ne change plus.
+ * Le point-virgule est compris par Google Sheets en français comme en anglais.
+ */
+function formule_(inscription, colonne, ligne) {
+  if (colonne === 'numéro') return '=IF(B' + ligne + '="";"";ROW()-1)';
+  var onglet = "'" + inscription.onglet + "'!";
+  function lettre(n) { return String.fromCharCode(65 + n); }
+  var derniere = onglet + '$' + lettre(inscription.colonnes.length) + '$1';
+  var source = onglet + '$' + lettre(inscription.colonnes.indexOf(colonne)) + ':$' + lettre(inscription.colonnes.indexOf(colonne));
+  return '=IF(ROW()>' + derniere + ';"";INDEX(' + source + ';' + derniere + '+2-ROW())&"")';
+}
+
+/**
+ * Ajoute dans « Nouveaux sujets » les réponses Tally qui n'y sont pas encore. Renvoie le nombre d'ajouts.
+ * S'arrête avant que les tables ajoutent leurs propres sujets : ici, créer et remplir se font en deux temps.
+ */
 function importerSujets() {
+  if (new Date() >= new Date(REGLAGES.FIN_IMPORT)) return 0;
   var verrou = LockService.getDocumentLock();
   if (!verrou.tryLock(20000)) return 0;
   try {
@@ -153,7 +208,7 @@ function importerSujets() {
     var valeurs = source.getDataRange().getDisplayValues();
     var place = reperer_(valeurs[0]);
     if (place['titre'] === undefined) throw new Error('Colonne « titre » introuvable dans les réponses Tally.');
-    var cible = classeur.getSheetByName('Sujets');
+    var colonnes = INSCRIPTIONS['Sujets'].colonnes, cible = classeur.getSheetByName(INSCRIPTIONS['Sujets'].onglet);
     var connues = {};
     lire_(cible).forEach(function (l) { connues[l['clé']] = true; });
     var tables = tablesParPersonne_(classeur);
@@ -164,8 +219,7 @@ function importerSujets() {
       var cle = v('clé') || ('ligne-' + (i + 2));
       if (connues[cle]) return;
       connues[cle] = true;
-      ajouts.push(COLONNES['Sujets'].map(function (colonne) {
-        if (colonne === 'numéro') return '';
+      ajouts.push(colonnes.map(function (colonne) {
         if (colonne === 'clé') return cle;
         if (colonne === 'type') return normaliserType_(v('type'));
         if (colonne === 'données') return normaliserDonnees_(v('données'));
@@ -174,113 +228,16 @@ function importerSujets() {
         return v(colonne);
       }));
     });
-    ajouterLignes_(cible, 'Sujets', ajouts);
+    if (ajouts.length) {
+      cible.insertRowsAfter(1, ajouts.length);
+      cible.getRange(2, 1, ajouts.length, colonnes.length)
+        .setNumberFormat('@').setFontWeight('normal').setBackground(null).setFontColor(null)
+        .setValues(ajouts.reverse()); // la première réponse en bas : elle garde le plus petit numéro
+    }
     return ajouts.length;
   } finally {
     SpreadsheetApp.flush(); // tout est écrit avant de laisser passer le suivant
     verrou.releaseLock();
-  }
-}
-
-/**
- * Le guichet. Claude dépose une demande, un fichier par demande, dans le dossier « Demandes » : deux dépôts
- * au même instant ne se gênent pas. Ici, le verrou ne laisse passer qu'une exécution à la fois.
- * Une clé déjà inscrite n'est jamais ajoutée une seconde fois : on peut rejouer une demande sans risque.
- * Renvoie le nombre de lignes ajoutées.
- */
-function traiterDemandes() {
-  var classeur = SpreadsheetApp.getActiveSpreadsheet();
-  var dossier = sousDossier_(dossierRacine_(classeur), 'Demandes');
-  var memoire = PropertiesService.getDocumentProperties();
-  function enAttente() {
-    var traitees = memoire.getProperties(), liste = [], fichiers = dossier.getFiles();
-    while (fichiers.hasNext()) {
-      var f = fichiers.next();
-      if (!traitees['demande ' + f.getId()] && f.getName().indexOf('REFUS') !== 0) liste.push(f);
-    }
-    return liste;
-  }
-  if (!enAttente().length) return 0;
-  var verrou = LockService.getDocumentLock();
-  if (!verrou.tryLock(20000)) return 0; // une autre exécution écrit : ces demandes passeront dans une minute
-  var ajouts = 0;
-  try {
-    // On relit la liste maintenant : l'exécution précédente a pu traiter les mêmes demandes.
-    enAttente().sort(function (a, b) { return a.getDateCreated() - b.getDateCreated(); }).forEach(function (fichier) {
-      try {
-        ajouts += inscrire_(classeur, lireDemande_(fichier));
-      } catch (e) {
-        // Google n'a pas répondu : on réessaie dans une minute. Demande mal écrite : on dit pourquoi.
-        if (!e.refus) { Logger.log(fichier.getName() + ' : ' + e.message); return; }
-        dossier.createFile('REFUS - ' + fichier.getName() + '.txt', e.message, 'text/plain');
-      }
-      SpreadsheetApp.flush(); // la ligne est écrite avant de cocher la demande
-      memoire.setProperty('demande ' + fichier.getId(), 'oui');
-    });
-  } finally {
-    SpreadsheetApp.flush();
-    verrou.releaseLock();
-  }
-  return ajouts;
-}
-
-function lireDemande_(fichier) {
-  var texte = fichier.getMimeType() === 'application/vnd.google-apps.document'
-    ? DocumentApp.openById(fichier.getId()).getBody().getText() : fichier.getBlob().getDataAsString('UTF-8');
-  var demande;
-  try { demande = JSON.parse(texte.replace(/^\uFEFF/, '').trim()); } catch (e) { refuser_('Le contenu n’est pas du JSON valide.'); }
-  if (!demande || ['Projets', 'Sujets', 'Remontées'].indexOf(demande.onglet) === -1) refuser_('« onglet » doit valoir Projets, Sujets ou Remontées.');
-  if (!Array.isArray(demande.lignes) || !demande.lignes.length) refuser_('« lignes » doit contenir au moins une ligne.');
-  demande.lignes = demande.lignes.map(function (ligne) {
-    var propre = {};
-    Object.keys(ligne || {}).forEach(function (nom) { propre[cleTexte_(nom)] = String(ligne[nom] == null ? '' : ligne[nom]).trim(); });
-    if (!propre[cleTexte_('clé')]) refuser_('Chaque ligne doit avoir une « clé ».');
-    return propre;
-  });
-  return demande;
-}
-
-function refuser_(raison) { var e = new Error(raison); e.refus = true; throw e; }
-
-/** À appeler seulement avec le verrou. */
-function inscrire_(classeur, demande) {
-  var nom = demande.onglet, feuille = classeur.getSheetByName(nom);
-  var reservees = ['numéro', 'dossier', 'coup de cœur']; // remplies par le script ou par l'animateur
-  var connues = {};
-  lire_(feuille).forEach(function (l) { connues[l['clé']] = true; });
-  var ajouts = [];
-  demande.lignes.forEach(function (ligne) {
-    var cle = ligne[cleTexte_('clé')];
-    if (connues[cle]) return;
-    connues[cle] = true;
-    ajouts.push(COLONNES[nom].map(function (colonne) {
-      return reservees.indexOf(colonne) !== -1 ? '' : ligne[cleTexte_(colonne)] || '';
-    }));
-  });
-  ajouterLignes_(feuille, nom, ajouts);
-  if (nom === 'Projets') creerDossiers_(classeur, feuille, demande.lignes.map(function (l) { return l[cleTexte_('clé')]; }));
-  return ajouts.length;
-}
-
-/** Une seule écriture, numéro compris : une ligne ne peut pas rester sans numéro. À appeler avec le verrou. */
-function ajouterLignes_(feuille, nom, lignes) {
-  if (!lignes.length) return;
-  if (PREFIXES[nom]) lignes.forEach(function (l) { l[0] = '=ROW()-1'; });
-  feuille.getRange(feuille.getLastRow() + 1, 1, lignes.length, COLONNES[nom].length).setValues(lignes);
-}
-
-/** Crée le dossier Drive des projets demandés, s'il manque, et écrit son lien. */
-function creerDossiers_(classeur, feuille, cles) {
-  var projets = sousDossier_(dossierRacine_(classeur), 'Projets');
-  var place = COLONNES['Projets'].indexOf('dossier'), valeurs = feuille.getDataRange().getDisplayValues();
-  for (var i = 1; i < valeurs.length; i++) {
-    if (cles.indexOf(valeurs[i][1]) === -1 || valeurs[i][place]) continue;
-    var numero = PREFIXES['Projets'] + ('00' + i).slice(-Math.max(3, String(i).length));
-    var titre = valeurs[i][COLONNES['Projets'].indexOf('titre')].replace(/[\/\\\s]+/g, ' ').slice(0, 60).trim();
-    var existant = null, dossiers = projets.getFolders();
-    while (dossiers.hasNext()) { var d = dossiers.next(); if (d.getName().split(' ')[0] === numero) existant = d; }
-    var dossier = existant || projets.createFolder(numero + ' - ' + (titre || 'sans titre'));
-    feuille.getRange(i + 1, place + 1).setValues([[dossier.getUrl()]]);
   }
 }
 
@@ -293,8 +250,7 @@ function synchroniserFiches() {
   var classeur = SpreadsheetApp.getActiveSpreadsheet();
   var feuille = classeur.getSheetByName('Projets');
   if (!feuille || feuille.getLastRow() < 2) return 0;
-  // Un autre verrou que celui des ajouts : la lecture des fiches est longue et ne change que des lignes existantes.
-  var verrou = LockService.getScriptLock();
+  var verrou = LockService.getDocumentLock();
   if (!verrou.tryLock(20000)) return 0;
   var changements = 0;
   try {
@@ -396,13 +352,13 @@ function exporter() {
 }
 
 function toutesLesDixMinutes() {
-  if (new Date() < new Date(REGLAGES.FIN_IMPORT)) importerSujets();
+  importerSujets();
   exporter();
 }
 
-function installerDeclencheur_(fonction, minutes) {
-  var existe = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === fonction; });
-  if (!existe) ScriptApp.newTrigger(fonction).timeBased().everyMinutes(minutes).create();
+function installerDeclencheur_() {
+  var existe = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'toutesLesDixMinutes'; });
+  if (!existe) ScriptApp.newTrigger('toutesLesDixMinutes').timeBased().everyMinutes(REGLAGES.MINUTES).create();
 }
 
 // ---- Petits outils ----

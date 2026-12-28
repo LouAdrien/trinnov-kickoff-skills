@@ -30,12 +30,10 @@ Ne garde que ces cinq informations : ni mail, ni téléphone, ni évaluation d'u
 2. Crée de la même façon un second Sheet, **privé**, « Kickoff 2027 : réponses Tally ». Il ne doit pas être partagé avec les participants.
 3. Prépare le script `assets/kickoff.gs` : remplis `REPONSES_ID` avec l'identifiant du Sheet privé, et `DOSSIER_ID` si le Sheet n'est pas dans le bon dossier. Donne le script complet, prêt à coller.
 4. La personne ouvre le Sheet central, puis **Extensions > Apps Script**, remplace le contenu par le script, enregistre, choisit `installer` et clique sur **Exécuter**. Google lui demande une autorisation (Sheets, Drive et Docs, pour reprendre les corrections des fiches résultat) : c'est à elle de l'accepter.
-5. Vérifie : les onglets `Participants`, `Sujets`, `Projets` et `Remontées` existent, et le dossier contient `Projets`, `Copies`, `Galerie`, `Demandes` et `config-kickoff.json`. Dépose une demande fictive dans `Demandes` (voir le format dans la skill de l'atelier, ou `{"onglet": "Projets", "lignes": [{"clé": "T0-TEST", "table": "0", "titre": "Essai"}]}`) : la ligne et son dossier doivent apparaître en deux minutes.
+5. Vérifie : les onglets `Participants`, `Sujets`, `Projets`, `Remontées`, `Nouveaux projets` et `Nouveaux sujets` existent, et le dossier contient `Projets`, `Copies`, `Galerie` et `config-kickoff.json`. Ajoute un projet d'essai selon `references/ajouter-une-ligne.md` : P001 doit apparaître dans `Projets` en quelques secondes. Supprime ensuite cette ligne dans `Nouveaux projets`. C'est permis seulement ici, tant qu'il n'y a aucun vrai projet.
 6. Remplis `Participants` à partir de l'étape 1 (Google Sheets, `update_values`), puis relis l'onglet.
 
-**Le compte :** installe le script avec un compte Google d'entreprise. Il passe toutes les minutes, ce qui peut dépasser la limite quotidienne d'un compte gratuit.
-
-**À rappeler à l'équipe :** les lignes sont ajoutées par le script, jamais à la main pendant l'atelier. On ne trie pas et on ne supprime pas de ligne dans `Sujets` et `Projets`, car le numéro dépend de la place. Pour chercher : un filtre.
+**À rappeler à l'équipe :** on ajoute en haut de `Nouveaux projets` et `Nouveaux sujets`, et une formule donne le numéro. On corrige et on complète dans `Projets` et `Sujets`. On ne trie jamais et on ne supprime jamais de ligne, dans aucun de ces quatre onglets : tous les numéros changeraient. Pour chercher : un filtre.
 
 Le partage du dossier est fait par la personne elle-même : les participants en modification, limité à Trinnov.
 

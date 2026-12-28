@@ -101,7 +101,9 @@ class Chaine(unittest.TestCase):
         en_xlsx(self.base / "k.xlsx", {"Projets": tableau, "Autre": [["x"]]})
         dossier = self.base / "csv"
         dossier.mkdir()
-        with open(dossier / "Kickoff - Projets.csv", "w", encoding="utf-8", newline="") as f:
+        for autre in ("Nouveaux projets", "Participants"):
+            (dossier / f"Kickoff 2027 _ projets - {autre}.csv").write_text("clé,titre\nx,Mauvais onglet\n", encoding="utf-8")
+        with open(dossier / "Kickoff 2027 _ projets - Projets.csv", "w", encoding="utf-8", newline="") as f:
             csv.writer(f).writerows([["P%03d" % l[0] if l and isinstance(l[0], int) else (l[0] if l else "")] + list(l[1:]) for l in tableau])
         for source in (self.base / "k.xlsx", dossier):
             projets = recuperer.lire_source(source)["Projets"]
