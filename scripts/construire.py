@@ -2,7 +2,7 @@
 """Fabrique les fichiers zip à installer dans Claude : un par skill, plus un avec les six.
 
     python3 scripts/construire.py            dans dist/, avec les vrais liens de config.json (reste sur l'ordinateur)
-    python3 scripts/construire.py --public   dans telecharger/, sans aucun lien (envoyé sur GitHub)
+    python3 scripts/construire.py --public   dans telecharger/, avec le seul lien du board (envoyé sur GitHub)
 
 Les liens viennent de config.json (jamais envoyé sur GitHub). Les règles communes de partage/
 sont copiées dans chaque skill qui écrit dans le Google Sheet.

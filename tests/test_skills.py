@@ -161,9 +161,9 @@ class Coherence(unittest.TestCase):
                 self.assertIn("kickoff-atelier/references/ajouter-une-ligne.md", z.namelist())
 
     def test_zips_publics(self):
-        """telecharger/ est à jour et ne contient aucun vrai lien."""
+        """telecharger/ est à jour et ne contient que le lien du board."""
         exemple = json.loads((RACINE / "config.exemple.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(exemple.values()), {"À_REMPLIR"})
+        self.assertEqual({v for k, v in exemple.items() if k != "board_url"}, {"À_REMPLIR"})
         with tempfile.TemporaryDirectory() as tmp:
             sortie = pathlib.Path(tmp) / "telecharger"
             for nom in construire.construire(sortie, exemple):
