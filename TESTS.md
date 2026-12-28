@@ -155,7 +155,7 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 7. Refaire le début **sans Google**, pour voir le secours.
 8. Démarrer à **trois personnes au même moment**. Puis demander à Claude vingt ajouts d'affilée, depuis deux conversations à la fois.
 
-**Réussi si :** « hello » suffit à démarrer, la skill ne demande jamais de vérifier l'enregistrement, chaque projet a sa ligne, son dossier et ses deux fiches, la correction arrive dans le Google Sheet, tous les numéros sont différents et aucune ligne ne manque, et le secours donne un texte à coller. Noter aussi combien de fois Claude demande une autorisation.
+**Réussi si :** « hello » suffit à démarrer (Claude choisit seul d'ouvrir une skill, rien ne l'y oblige : sinon, noter l'échec et écrire « Utilise la skill kickoff-atelier »), la skill ne demande jamais de vérifier l'enregistrement, chaque projet a sa ligne, son dossier et ses deux fiches, la correction arrive dans le Google Sheet, tous les numéros sont différents et aucune ligne ne manque, et le secours donne un texte à coller. Noter aussi combien de fois Claude demande une autorisation.
 
 **Déjà vérifié :** l'appel exact donné à Claude et les vraies formules, sur un faux Google Sheet : 24 projets, 24 sujets et 24 remontées ajoutés dans un ordre au hasard. Aucune ligne perdue, aucun numéro en double, et un numéro donné ne change plus. **Reste :** tout ce test avec de vrais comptes. Google applique ensemble les étapes d'un même appel, mais ne promet rien de précis quand beaucoup de personnes écrivent en même temps.
 

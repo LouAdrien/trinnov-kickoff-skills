@@ -47,7 +47,7 @@ Les noms des menus viennent de l'aide de Claude ([plugins](https://support.claud
 
 | Skill | Pour qui | À écrire dans Claude |
 |---|---|---|
-| **L'atelier** | **Participants** | « Hello » suffit. Sinon : « Aide-moi pour l'atelier du kickoff » |
+| **L'atelier** | **Participants** | « Utilise la skill kickoff-atelier ». Un simple « hello » peut marcher, sans garantie : [voir plus bas](#pour-quun-simple--hello--suffise) |
 | Animer la table | Animateurs | « J'anime la table 3 » |
 | Préparer | Organisation | « Prépare le kickoff » |
 | Irritants vers FigJam | Organisation | « Mets les irritants sur le board » |
