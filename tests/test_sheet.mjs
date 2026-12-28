@@ -61,6 +61,23 @@ test('les réponses Tally deviennent des sujets numérotés, avec la bonne table
   assert.equal(s[0]['ce qui serait mieux'], 'Un modèle');
 });
 
+test('deux personnes au même prénom : la bonne table avec une initiale, aucune table en cas de doute', () => {
+  const { g, feuilles } = fauxGoogle();
+  g.installer();
+  feuilles['Participants'].c.push(['Camille D.', 'Vente', '3', 'participant', 'français'], ['Camille R.', 'Vente', '4', 'participant', 'français'],
+    ['Camille V.', 'Support', '5', 'participant', 'français et anglais'], ['Noa', 'Support', '6', 'participant', 'français']);
+  const tables = g.tablesParPersonne_(g.SpreadsheetApp.getActiveSpreadsheet());
+  const table = (prenom, equipe) => g.tableDe_(tables, prenom, equipe);
+  assert.equal(table('Camille D.', 'Vente'), '3');
+  assert.equal(table('camille r', 'Vente'), '4');
+  assert.equal(table('Camille Durand', 'Vente'), '3');
+  assert.equal(table('Camille', 'Support'), '5');
+  assert.equal(table('Camille', 'Vente'), '');
+  assert.equal(table('Camille', ''), '');
+  assert.equal(table('Noa Petit', ''), '6');
+  assert.equal(table('Inconnu', 'Vente'), '');
+});
+
 test('les réponses personnelles ne passent pas dans le Sheet central', () => {
   const { g, feuilles, racine } = fauxGoogle({ reponses: REPONSES });
   g.installer(); remplir(feuilles); g.toutesLesDixMinutes();

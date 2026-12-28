@@ -37,7 +37,7 @@ var COLONNES = {
 };
 
 var CHOIX = {
-  'Participants': { 'rôle': ['participant', 'appui R&D', 'animateur'], 'langue': ['français', 'anglais'] },
+  'Participants': { 'rôle': ['participant', 'appui R&D', 'animateur'], 'langue': ['français', 'anglais', 'français et anglais'] },
   'Sujets': { 'type': ['irritant', 'opportunité'], 'données': ['oui', 'non', 'je ne sais pas'],
     'choisi': ['oui', 'non'], 'source': ['formulaire', 'board', 'table'] },
   'Projets': { 'statut': ['fiche', 'construction', 'test', 'terminé', 'abandonné'],
@@ -223,7 +223,7 @@ function importerSujets() {
         if (colonne === 'clé') return cle;
         if (colonne === 'type') return normaliserType_(v('type'));
         if (colonne === 'données') return normaliserDonnees_(v('données'));
-        if (colonne === 'table') return tables[cleTexte_(v('proposé par') + '|' + v('équipe'))] || tables[cleTexte_(v('proposé par'))] || '';
+        if (colonne === 'table') return tableDe_(tables, v('proposé par'), v('équipe'));
         if (colonne === 'source') return 'formulaire';
         return v(colonne);
       }));
@@ -390,13 +390,27 @@ function reperer_(entetes) {
 
 function tablesParPersonne_(classeur) {
   var tables = {}, vus = {};
+  function noter(cle, table) {
+    vus[cle] = (vus[cle] || 0) + 1;
+    tables[cle] = vus[cle] === 1 ? table : ''; // deux personnes possibles : on ne devine pas
+  }
   lire_(classeur.getSheetByName('Participants')).forEach(function (p) {
-    tables[cleTexte_(p['prénom'] + '|' + p['équipe'])] = p['table'];
-    var seul = cleTexte_(p['prénom']);
-    vus[seul] = (vus[seul] || 0) + 1;
-    tables[seul] = vus[seul] === 1 ? p['table'] : ''; // deux personnes au même prénom : on ne devine pas
+    // « Camille D. » est aussi noté « Camille » : la personne n'écrira peut-être que son prénom.
+    var nom = cleTexte_(p['prénom']), court = nom.replace(/ [a-z]\.?$/, ''), equipe = cleTexte_(p['équipe']);
+    (court === nom ? [nom] : [nom, court]).forEach(function (n) { noter(n + '|' + equipe, p['table']); noter(n, p['table']); });
   });
   return tables;
+}
+
+/** La table d'une personne, qu'elle ait écrit « Camille », « Camille D. » ou son nom entier. Vide en cas de doute. */
+function tableDe_(tables, prenom, equipe) {
+  var nom = cleTexte_(prenom), mots = nom.split(' '), essais = [nom];
+  if (mots.length > 1) essais.push(mots[0] + ' ' + mots[1].charAt(0) + '.', mots[0]);
+  for (var i = 0; i < essais.length; i++) {
+    var trouvee = tables[essais[i] + '|' + cleTexte_(equipe)] || tables[essais[i]];
+    if (trouvee) return trouvee;
+  }
+  return '';
 }
 
 function cleTexte_(t) {

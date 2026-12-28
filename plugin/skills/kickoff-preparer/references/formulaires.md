@@ -9,8 +9,8 @@ Trois formulaires, deux langues (français, avec traduction anglaise dans Tally)
 
 | # | Question (texte exact) | Format | Obligatoire |
 |---|---|---|---|
-| 1 | Prénom | Texte court | Oui |
-| 2 | Équipe | Liste | Oui |
+| 1 | Prénom | Texte court. Aide : « Si plusieurs personnes ont votre prénom, ajoutez l'initiale de votre nom » | Oui |
+| 2 | Équipe | Liste, avec exactement les noms d'équipe de l'onglet `Participants` | Oui |
 | 3 | Irritant ou opportunité ? | Choix : Irritant, quelque chose qui agace / Opportunité, quelque chose qu'on aimerait faire | Oui |
 | 4 | Titre, en une ligne | Texte court, 60 caractères conseillés | Oui |
 | 5 | Situation concrète | Texte long, 2 ou 3 phrases | Oui |

@@ -20,7 +20,7 @@ Vérifie ensuite les outils disponibles : Google Drive, Google Sheets, Tally, Fi
 
 ## 1. La liste des tables
 
-Mets la liste au format `prénom, équipe, table, rôle, langue`. Rôle : `participant`, `appui R&D` ou `animateur`. Montre un résumé par table et signale : table sans animateur, sans appui R&D, de plus de 8 personnes, personne en double ou sans table, deux personnes au même prénom dans la même équipe. Fais confirmer avant d'écrire.
+Mets la liste au format `prénom, équipe, table, rôle, langue`. Rôle : `participant`, `appui R&D` ou `animateur`. Langue : `français`, `anglais` ou `français et anglais`. Si deux personnes ont le même prénom, ajoute l'initiale du nom, comme « Camille D. ». Montre un résumé par table et signale : table sans animateur, sans appui R&D, de plus de 8 personnes, personne en double ou sans table. Fais confirmer avant d'écrire.
 
 Ne garde que ces cinq informations : ni mail, ni téléphone, ni évaluation d'une personne.
 

@@ -9,7 +9,7 @@
 ## Active Workstreams Index
 | Workstream | Status | Last touched | Specs | Next action |
 |---|---|---|---|---|
-| Kickoff skills | v0.5.1; real Sheet and folders created, still empty | 2026-12-28 | [Spec (Notion, source of truth)](https://app.notion.com/p/442013577ca68181aaccdadd753edacb), [TESTS.md](TESTS.md) | Try real adds on a separate copy of the Sheet, then run the Apps Script once |
+| Kickoff skills | v0.5.2; real Sheet and folders created, participants filled, no project yet | 2026-12-28 | [Spec (Notion, source of truth)](https://app.notion.com/p/442013577ca68181aaccdadd753edacb), [TESTS.md](TESTS.md) | Try real adds on a separate copy of the Sheet, then run the Apps Script once |
 
 ## Workstreams
 ### Kickoff skills
@@ -21,14 +21,15 @@
 - Column names and allowed values live in `kickoff.gs`, `partage/ajouter-une-ligne.md` and `recuperer.py`. `tests/test_skills.py` fails if they drift.
 - Verified: automatic tests (the exact JSON call from the shared rule and the real formulas, computed by a small evaluator in `tests/aide/`, with adds in random order), gallery and PDF rendering, QR decoding, board filling on two fictional tables.
 - Real base created 2026-12-28 in Lou's Trinnov Drive, through the connectors, with the same tabs, formulas, choices and folders as `installer` (links are not in this repo; `config-kickoff.json` is in the Drive folder). Google Sheets in French accepts the formulas; the config file is found and read. Lou wants no test data in the real files: test on a separate copy.
+- Participants tab filled 2026-12-28 from Lou's list (62 people, 8 tables). First names only, plus the initial of the last name when a first name is shared; the Tally import matches a first name, an initial or a full name, and leaves the table empty when in doubt. The source list already assigns pairs A, B and C and marks nobody as R&D support: the skills still assume pairs are formed after the vote, decision pending with Lou.
 - `installer` should be safe to run on that Sheet: it checks the headers and skips formulas already there. The 10-minute background work does not run until someone pastes and authorizes it.
 - Not verified: installing the plugin in the Claude app by zip or marketplace (steps in README come from Claude's help pages, read 2026-12-28), a real row add and simultaneous adds in a real Google Sheet, access from several accounts, Apps Script on a Trinnov account (including re-reading real result Docs), Tally forms, reading votes on the real board, stable Drive link for the gallery, a brand-new Claude account.
 - Drive and Sheets connectors can be linked to two different Google accounts (happened to Lou): Sheets then says "not found". The shared rule and README now cover it.
-- Blockers: Figma Full seat (the free plan stops at 20 calls a month, already reached), location of the table list.
+- Blockers: Figma Full seat (the free plan stops at 20 calls a month, already reached).
 - Board cleanup: test zones "Table 9" and "Table 10" and two stray links remain on the board.
 
 ## Recent Session Log
-- 2026-12-28: repo created, then six skills, tests and test procedures written, install steps clarified, pushed to `main`, repo made public. Then v0.2: result sheet moved to its own Google Doc. Then v0.3: proactive first reply, silent save checks, folder link for captures, spec links moved to Notion. Then v0.4: rows added by a locked script, single plugin installable by zip or marketplace. Then v0.5: request queue replaced by a direct write plus a formula. Then v0.5.1: real Sheet and folders created, same-account advice added.
+- 2026-12-28: repo created, then six skills, tests and test procedures written, install steps clarified, pushed to `main`, repo made public. Then v0.2: result sheet moved to its own Google Doc. Then v0.3: proactive first reply, silent save checks, folder link for captures, spec links moved to Notion. Then v0.4: rows added by a locked script, single plugin installable by zip or marketplace. Then v0.5: request queue replaced by a direct write plus a formula. Then v0.5.1: real Sheet and folders created, same-account advice added. Then v0.5.2: shared first names handled, third language choice.
 
 ## Decisions And Assumptions
 - 2026-12-28 (Lou, replaces the earlier "result in the project row only"): the result sheet is a separate Google Doc, `P007 - fiche résultat`, easier to reread and correct. The Doc is the reference. The skill also copies the answers into the project row, and `kickoff.gs` re-reads the Docs every 10 minutes, so corrections reach the gallery. Participants still need two connectors only.
