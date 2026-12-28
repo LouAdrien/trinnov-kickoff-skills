@@ -119,7 +119,7 @@ class Chaine(unittest.TestCase):
 class Coherence(unittest.TestCase):
     """Les colonnes et les choix sont écrits à plusieurs endroits : ils doivent rester identiques."""
     gs = (RACINE / "skills/kickoff-preparer/assets/kickoff.gs").read_text(encoding="utf-8")
-    regle = (RACINE / "partage/ajouter-une-ligne.md").read_text(encoding="utf-8")
+    regle = (RACINE / "skills/kickoff-atelier/references/ajouter-une-ligne.md").read_text(encoding="utf-8")
 
     def colonnes(self, onglet):
         return re.findall(r"'([^']+)'", re.search(rf"'{onglet}': \[(.*?)\]", self.gs, re.S).group(1))
@@ -165,29 +165,39 @@ class Coherence(unittest.TestCase):
             self.assertNotRegex(m.group(2), r"[<>]")
 
     def test_plugin(self):
+        """Le ZIP contient les six skills. Les vrais liens vont dans le ZIP, jamais dans « skills »."""
         with tempfile.TemporaryDirectory() as tmp:
             with zipfile.ZipFile(construire.construire(pathlib.Path(tmp) / "dist", {"sheet_id": "abc"})) as z:
                 noms = z.namelist()
-                self.assertEqual(json.loads(z.read("skills/kickoff-atelier/config.json")), {"sheet_id": "abc"})
-            self.assertIn(".claude-plugin/plugin.json", noms)
-            self.assertEqual(len([n for n in noms if n.endswith("/SKILL.md")]), 6)
-            for skill in construire.AVEC_ECRITURE:
-                self.assertIn(f"skills/{skill}/references/ajouter-une-ligne.md", noms)
+                for skill in construire.AVEC_CONFIG:
+                    self.assertEqual(json.loads(z.read(f"skills/{skill}/config.json")), {"sheet_id": "abc"})
+        self.assertIn(".claude-plugin/plugin.json", noms)
+        self.assertEqual(len([n for n in noms if n.endswith("/SKILL.md")]), 6)
 
-    def test_version_publique(self):
-        """telecharger/ et plugin/ sont à jour, identiques, et ne contiennent que le lien du board."""
-        exemple = json.loads((RACINE / "config.exemple.json").read_text(encoding="utf-8"))
-        self.assertEqual({v for k, v in exemple.items() if k != "board_url"}, {"À_REMPLIR"})
-        aide = "relancer python3 scripts/construire.py --public"
-        self.assertEqual([f.name for f in (RACINE / "telecharger").glob("*.zip")], [construire.ZIP], aide)
+    def test_fichiers_communs(self):
+        """La règle est la même partout, et la configuration publiée ne contient que le lien du board."""
+        aide = "relancer python3 scripts/construire.py"
+        regle = (RACINE / "skills" / construire.SOURCE_REGLE / construire.REGLE).read_bytes()
+        for f in (RACINE / "skills").rglob("ajouter-une-ligne.md"):
+            self.assertEqual(f.read_bytes(), regle, f"{f} : {aide}")
+        for f in (RACINE / "skills").glob("*/SKILL.md"):
+            if construire.REGLE in f.read_text(encoding="utf-8"):
+                self.assertTrue((f.parent / construire.REGLE).exists(), f"{f} : {aide}")
+        exemple = construire.EXEMPLE.read_bytes()
+        self.assertEqual({v for k, v in json.loads(exemple).items() if k != "board_url"}, {"À_REMPLIR"})
+        configs = list((RACINE / "skills").rglob("config.json"))
+        self.assertEqual({f.parent.name for f in configs}, set(construire.AVEC_CONFIG))
+        for f in configs:
+            self.assertEqual(f.read_bytes(), exemple, f"{f} : {aide}")
+
+    def test_zip_public(self):
+        """Le ZIP à télécharger correspond au dossier « skills »."""
         def contenu(archive):
             with zipfile.ZipFile(archive) as z:
                 return {n: z.read(n) for n in z.namelist()}
         with tempfile.TemporaryDirectory() as tmp:
-            neuf = contenu(construire.construire(pathlib.Path(tmp) / "t", exemple))
-        dossier = RACINE / "plugin"
-        self.assertEqual(neuf, contenu(RACINE / "telecharger" / construire.ZIP), aide)
-        self.assertEqual(neuf, {str(f.relative_to(dossier)): f.read_bytes() for f in dossier.rglob("*") if f.is_file() and f.name != ".DS_Store"}, aide)
+            neuf = contenu(construire.construire(pathlib.Path(tmp) / "t"))
+        self.assertEqual(neuf, contenu(RACINE / "telecharger" / construire.ZIP), "relancer python3 scripts/construire.py")
 
     def test_marketplace(self):
         m = json.loads((RACINE / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))

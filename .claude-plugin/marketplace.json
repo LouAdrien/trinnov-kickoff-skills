@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "kickoff-trinnov",
-      "source": "./plugin",
+      "source": "./",
       "description": "Les six skills des ateliers IA du kickoff Trinnov 2027."
     }
   ]

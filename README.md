@@ -100,8 +100,9 @@ Ces deux skills lisent des fichiers de l'ordinateur. Elles marchent dans **Claud
 Pour la personne qui gère ce dépôt :
 
 - **Les liens Google** sont trouvés tout seuls : le script du Google Sheet les écrit dans `config-kickoff.json`, dans le dossier Drive du kickoff, et les skills lisent ce fichier. Pour les mettre directement dans le plugin, copier `config.exemple.json` en `config.json`, le remplir, puis lancer `python3 scripts/construire.py`. Le ZIP arrive dans `dist/`.
-- **Après une modification** dans `skills/` ou `partage/`, monter `VERSION` dans `scripts/construire.py`, puis lancer `python3 scripts/construire.py --public`. Cela refait le ZIP de `telecharger/` et le dossier `plugin/`, utilisé par la façon 2. Ne pas modifier `plugin/` à la main.
-- **L'ajout d'une ligne** se fait en un seul appel : Claude crée une ligne neuve et la remplit, sans toucher aux autres. Une formule donne le numéro. L'appel exact est dans [partage/ajouter-une-ligne.md](partage/ajouter-une-ligne.md), les formules dans [kickoff.gs](skills/kickoff-preparer/assets/kickoff.gs).
+- **Pour modifier une skill**, tout est dans `skills/`. Changer ensuite `version` dans `.claude-plugin/plugin.json`, puis lancer `python3 scripts/construire.py` : le ZIP est refait. La façon 2 lit directement `skills/`.
+- **Un seul texte est commun à quatre skills :** la règle d'ajout d'une ligne. La modifier dans `kickoff-atelier` ; la même commande la recopie dans les trois autres.
+- **L'ajout d'une ligne** se fait en un seul appel : Claude crée une ligne neuve et la remplit, sans toucher aux autres. Une formule donne le numéro. L'appel exact est dans [ajouter-une-ligne.md](skills/kickoff-atelier/references/ajouter-une-ligne.md), les formules dans [kickoff.gs](skills/kickoff-preparer/assets/kickoff.gs).
 
 **Ce dépôt est public.** N'y mettez ni nom de participant, ni réponse au formulaire, ni clé d'accès, ni lien vers le Google Sheet ou le dossier Drive. `config.json` et `dist/` restent sur votre ordinateur.
 

@@ -1,10 +1,10 @@
-// L'ajout d'une ligne, avec l'appel exact écrit dans partage/ajouter-une-ligne.md.
+// L'ajout d'une ligne, avec l'appel exact écrit dans la règle commune, ajouter-une-ligne.md.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fauxGoogle } from './aide/google.mjs';
 
-const REGLE = fs.readFileSync(new URL('../partage/ajouter-une-ligne.md', import.meta.url), 'utf8');
+const REGLE = fs.readFileSync(new URL('../skills/kickoff-atelier/references/ajouter-une-ligne.md', import.meta.url), 'utf8');
 const EXEMPLE = JSON.parse(REGLE.match(/```json\n([\s\S]+?)\n```/)[1]);
 
 /** L'appel de la règle, avec d'autres valeurs. */

@@ -1,75 +1,69 @@
 #!/usr/bin/env python3
-"""Fabrique le plugin à installer dans Claude, avec les six skills.
+"""Met à jour les fichiers communs des skills, puis fabrique le ZIP à installer dans Claude.
 
-    python3 scripts/construire.py            dist/, avec les vrais liens de config.json (reste sur l'ordinateur)
-    python3 scripts/construire.py --public   telecharger/ et plugin/, avec le seul lien du board (envoyés sur GitHub)
+    python3 scripts/construire.py
 
-« telecharger » contient le zip, « plugin » le même contenu pour l'installation par marketplace.
-Les liens viennent de config.json (jamais envoyé sur GitHub). Les règles communes de partage/
-sont copiées dans chaque skill qui écrit dans le Google Sheet.
+À lancer après chaque modification. On travaille dans un seul dossier, « skills » : c'est lui que Claude installe
+depuis GitHub, et c'est lui qui est mis dans le ZIP.
+
+- La règle d'ajout d'une ligne s'écrit dans kickoff-atelier. Elle est recopiée dans les autres skills qui en ont besoin.
+- telecharger/ : le ZIP public, avec le seul lien du board.
+- dist/ : le même ZIP avec les vrais liens, si config.json existe. Ces liens restent sur l'ordinateur.
 """
-import json, pathlib, re, shutil, sys, tempfile, zipfile
+import json, pathlib, re, shutil, zipfile
 
 RACINE = pathlib.Path(__file__).resolve().parent.parent
-VERSION = "0.5.2"
+SKILLS = RACINE / "skills"
+FICHE_PLUGIN = RACINE / ".claude-plugin" / "plugin.json"  # le nom et la version
+EXEMPLE = RACINE / "config.exemple.json"
 ZIP = "kickoff-toutes-les-skills.zip"
-AVEC_CONFIG = {"kickoff-atelier", "kickoff-table", "kickoff-board"}
-AVEC_ECRITURE = {"kickoff-atelier", "kickoff-table", "kickoff-board", "kickoff-preparer"}
+REGLE = "references/ajouter-une-ligne.md"
+SOURCE_REGLE = "kickoff-atelier"
+COPIES_REGLE = ("kickoff-board", "kickoff-preparer", "kickoff-table")
+AVEC_CONFIG = ("kickoff-atelier", "kickoff-board", "kickoff-table")
 IGNORES = {"__pycache__", ".DS_Store"}
 
 
-def zipper(dossier, archive, prefixe=""):
-    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(dossier.rglob("*")):
-            if f.is_file():
-                info = zipfile.ZipInfo(prefixe + str(f.relative_to(dossier)), (2026, 1, 1, 0, 0, 0))
-                info.compress_type, info.external_attr = zipfile.ZIP_DEFLATED, 0o644 << 16
-                z.writestr(info, f.read_bytes())
+def synchroniser():
+    """Recopie la règle et la configuration publique dans les skills concernées."""
+    for skill in COPIES_REGLE:
+        (SKILLS / skill / "references").mkdir(exist_ok=True)
+        shutil.copyfile(SKILLS / SOURCE_REGLE / REGLE, SKILLS / skill / REGLE)
+    for skill in AVEC_CONFIG:
+        shutil.copyfile(EXEMPLE, SKILLS / skill / "config.json")
 
 
-def assembler(plugin, config):
-    """Écrit le plugin complet, avec les six skills, dans le dossier « plugin »."""
-    for source in sorted((RACINE / "skills").iterdir()):
-        if not (source / "SKILL.md").exists():
-            continue
-        cible = plugin / "skills" / source.name
-        shutil.copytree(source, cible, ignore=shutil.ignore_patterns(*IGNORES))
-        if source.name in AVEC_ECRITURE:
-            (cible / "references").mkdir(exist_ok=True)
-            shutil.copy(RACINE / "partage" / "ajouter-une-ligne.md", cible / "references")
-        if source.name in AVEC_CONFIG:
-            (cible / "config.json").write_text(json.dumps(config, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        texte = (cible / "SKILL.md").read_text(encoding="utf-8")
-        for lien in re.findall(r"`((?:references|scripts|assets)/[\w.-]+)`", texte):
-            if not (cible / lien).exists():
-                raise SystemExit(f"{source.name} : {lien} est cité mais absent.")
-    (plugin / ".claude-plugin").mkdir()
-    (plugin / ".claude-plugin" / "plugin.json").write_text(json.dumps({
-        "name": "kickoff-trinnov", "version": VERSION, "description": "Les six skills des ateliers IA du kickoff Trinnov 2027.",
-        "author": {"name": "Lou-Adrien Fabre"}}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+def verifier():
+    """Un fichier cité dans une skill doit exister."""
+    for f in sorted(SKILLS.glob("*/SKILL.md")):
+        for lien in re.findall(r"`((?:references|scripts|assets)/[\w.-]+)`", f.read_text(encoding="utf-8")):
+            if not (f.parent / lien).exists():
+                raise SystemExit(f"{f.parent.name} : {lien} est cité mais absent.")
 
 
-def construire(sortie, config, dossier=None):
-    """Fabrique le zip dans « sortie » et, si demandé, le même plugin en dossier pour la marketplace."""
+def construire(sortie, config=None):
+    """Met « skills » et la fiche du plugin dans un ZIP. « config » remplace la configuration publique."""
+    verifier()
     sortie.mkdir(exist_ok=True)
-    for vieux in sortie.glob("kickoff-*.zip"):
-        vieux.unlink()
-    with tempfile.TemporaryDirectory() as tmp:
-        plugin = pathlib.Path(tmp) / "plugin"
-        assembler(plugin, config)
-        zipper(plugin, sortie / ZIP)
-        if dossier:
-            shutil.rmtree(dossier, ignore_errors=True)
-            shutil.copytree(plugin, dossier)
+    fichiers = [FICHE_PLUGIN] + sorted(f for f in SKILLS.rglob("*") if f.is_file() and not IGNORES & set(f.relative_to(RACINE).parts))
+    with zipfile.ZipFile(sortie / ZIP, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in fichiers:
+            contenu = f.read_bytes()
+            if config and f.name == "config.json":
+                contenu = (json.dumps(config, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+            info = zipfile.ZipInfo(f.relative_to(RACINE).as_posix(), (2026, 1, 1, 0, 0, 0))
+            info.compress_type, info.external_attr = zipfile.ZIP_DEFLATED, 0o644 << 16
+            z.writestr(info, contenu)
     return sortie / ZIP
 
 
 if __name__ == "__main__":
+    synchroniser()
+    print("Public :", construire(RACINE / "telecharger").relative_to(RACINE))
     reelle = RACINE / "config.json"
-    public = "--public" in sys.argv
-    config = json.loads((RACINE / "config.exemple.json" if public or not reelle.exists() else reelle).read_text(encoding="utf-8"))
-    archive = construire(RACINE / ("telecharger" if public else "dist"), config, RACINE / "plugin" if public else None)
-    print(archive.relative_to(RACINE))
-    vides = [k for k, v in config.items() if "REMPLIR" in str(v)]
-    if vides and not public:
-        print("Liens à remplir dans config.json : " + ", ".join(vides) + ". Les skills les chercheront dans Google Drive en attendant.")
+    if reelle.exists():
+        config = json.loads(reelle.read_text(encoding="utf-8"))
+        print("Avec les liens, à garder sur l'ordinateur :", construire(RACINE / "dist", config).relative_to(RACINE))
+        vides = [k for k, v in config.items() if "REMPLIR" in str(v)]
+        if vides:
+            print("Encore à remplir dans config.json : " + ", ".join(vides) + ". Les skills les chercheront dans Google Drive.")
