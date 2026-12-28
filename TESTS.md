@@ -142,6 +142,7 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 | Google Drive | Crée le dossier du projet, la **fiche sujet** et la **fiche résultat** (deux Google Docs) | Connecteur |
 | Formule du Google Sheet | Donne le numéro selon l'ordre d'arrivée | Sans IA et sans attente |
 | Lovable | Rien : l'app s'ouvre à part, si elle est retenue | Compte à prévoir |
+| App locale | Copie un modèle d'app déjà essayé, l'installe et la lance. Postgres est intégré | Node 22.12 ou plus récent sur l'ordinateur, onglet Code de Claude Desktop |
 
 **La capture :** la skill donne le lien du dossier du projet et le binôme y glisse son image, sa vidéo ou son fichier audio.
 
@@ -154,7 +155,8 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 6. Glisser une image, une vidéo et un son dans le dossier.
 7. Refaire le début **en anglais**.
 8. Refaire le début **sans Google**, pour voir le secours.
-9. Démarrer à **trois personnes au même moment**. Puis demander à Claude vingt ajouts d'affilée, depuis deux conversations à la fois.
+9. Dans l'onglet **Code** de Claude Desktop, avec un dossier vide, demander une **app locale**. Elle doit s'ouvrir, garder une ligne ajoutée après un redémarrage, et ne demander ni Docker ni Postgres. À faire aussi sur **Windows**.
+10. Démarrer à **trois personnes au même moment**. Puis demander à Claude vingt ajouts d'affilée, depuis deux conversations à la fois.
 
 **Réussi si :** « hello » suffit à démarrer (Claude choisit seul d'ouvrir une skill, rien ne l'y oblige : sinon, noter l'échec et écrire « Utilise la skill kickoff-atelier »), la skill ne demande jamais de vérifier l'enregistrement, chaque projet a sa ligne, son dossier et ses deux fiches, la correction arrive dans le Google Sheet, tous les numéros sont différents et aucune ligne ne manque, et le secours donne un texte à coller. Noter aussi combien de fois Claude demande une autorisation.
 

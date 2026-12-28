@@ -4,6 +4,7 @@
 *.xlsx
 /config.json
 __pycache__/
+node_modules/
 /essai/
 /copies/
 /galerie/

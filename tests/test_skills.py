@@ -199,6 +199,17 @@ class Coherence(unittest.TestCase):
             neuf = contenu(construire.construire(pathlib.Path(tmp) / "t"))
         self.assertEqual(neuf, contenu(RACINE / "telecharger" / construire.ZIP), "relancer python3 scripts/construire.py")
 
+    def test_modele_app(self):
+        """Le modèle d'app est complet, avec des versions fixes et sans fichier de travail."""
+        dossier = RACINE / "skills/kickoff-atelier/assets/modele-app"
+        self.assertEqual({f.relative_to(dossier).as_posix() for f in dossier.rglob("*") if f.is_file() and f.name != ".DS_Store"},
+                         {"package.json", "package-lock.json", "tsconfig.json", "vite.config.ts", "src/base.ts", "src/router.tsx", "src/routes/__root.tsx", "src/routes/index.tsx"})
+        paquet, verrou = (json.loads((dossier / f).read_text(encoding="utf-8")) for f in ("package.json", "package-lock.json"))
+        for groupe in ("dependencies", "devDependencies"):
+            self.assertEqual(paquet[groupe], verrou["packages"][""][groupe])
+            for nom, version in paquet[groupe].items():
+                self.assertRegex(version, r"^\d+\.\d+\.\d+$", nom)
+
     def test_marketplace(self):
         m = json.loads((RACINE / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
         plugin = RACINE / m["plugins"][0]["source"] / ".claude-plugin/plugin.json"
