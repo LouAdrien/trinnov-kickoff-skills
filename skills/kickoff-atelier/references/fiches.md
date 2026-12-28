@@ -12,11 +12,11 @@ Envoie ce HTML à Drive (`create_file`, `contentMimeType: "text/html"`, `parentI
 <h2>Résultat attendu à 15 h 10</h2><p>[…]</p>
 <h2>Comment on saura que ça marche</h2><p>[…]</p>
 <h2>Situation actuelle</h2><p>[durée ou qualité]</p>
-<h2>Ce qu'on laisse de côté</h2><p>[…]</p>
+<h2>Jusqu'où on veut aller</h2><p>[…]</p>
 <h2>Données</h2><p>[Autorisées et disponibles / Plan B : …]</p>
 ```
 
-Titres en anglais, si le binôme travaille en anglais : The problem, and for whom · Real example · What we want to show at 3:10 pm · How we will know it works · How it works today · What we leave out · Data.
+Titres en anglais, si le binôme travaille en anglais : The problem, and for whom · Real example · What we want to show at 3:10 pm · How we will know it works · How it works today · How far we want to go · Data.
 
 ## Fiche résultat (Google Doc, dans le dossier du projet)
 
@@ -65,6 +65,6 @@ Avant d'enregistrer, montre la fiche ainsi :
 - **Résultat attendu :** coller des notes et obtenir un compte rendu au format de l'équipe.
 - **On saura que ça marche si :** les cinq actions de la réunion sont toutes là, avec un responsable.
 - **Situation actuelle :** 45 minutes par réunion, une fois par semaine.
-- **On laisse de côté :** l'enregistrement audio et l'envoi par mail.
+- **Jusqu'où on veut aller :** partir de l'enregistrement audio, envoyer le compte rendu et suivre les actions d'une réunion à l'autre.
 
-Trop vague, à reprendre : « Améliorer la communication », « Gagner du temps avec l'IA », « Automatiser le support ».
+Un sujet large, comme « Automatiser le support », se garde tel quel : demande seulement un exemple réel pour commencer.

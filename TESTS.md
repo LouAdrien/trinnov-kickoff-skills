@@ -126,15 +126,15 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 | Moment | Ce qu'elle fait |
 |---|---|
 | Premier message, même « hello » | Accueille, explique son rôle, demande où en est le binôme |
-| 11 h 55, fiche sujet | Pose six questions, réduit un sujet trop gros, vérifie que les données sont là et autorisées. Sinon, trouve un plan B |
+| 11 h 55, fiche sujet | Pose six questions, accepte un sujet ambitieux sans le réduire, vérifie que les données sont là et autorisées. Sinon, trouve un plan B |
 | Enregistrement | Ajoute la ligne, relit le numéro (P007), crée le dossier et la fiche, vérifie seule, puis annonce le numéro |
 | 13 h 45, regard d'un autre binôme | Guide les quatre questions, corrige la fiche, aide à choisir quoi construire |
-| 13 h 55, construction | Construit avec eux, fait essayer tout de suite, simplifie quand ça bloque |
+| 13 h 55, construction | Construit avec eux, fait essayer tout de suite, change de méthode quand ça bloque |
 | 14 h 30, point rapide | Note la couleur du binôme, puis fait essayer un second cas réel |
 | 14 h 55, test | Rappelle le déroulé, note un point fort, un problème, une correction |
 | 15 h 10, résultat | Propose une fiche résultat déjà remplie, la fait corriger, l'enregistre, donne le lien du dossier pour la capture |
 | 15 h 20, retour de la table | Note ce qu'il faudrait pour l'utiliser en vrai |
-| À tout moment | Reprend le fil si le message est flou, encourage, propose un pas plus petit, note une astuce ou un accès manquant |
+| À tout moment | Reprend le fil si le message est flou, encourage, propose le prochain geste, note une astuce ou un accès manquant |
 
 | Outil | Ce qu'elle y fait | Comment |
 |---|---|---|
@@ -147,13 +147,14 @@ La constitution des tables et des groupes est déjà faite. Les skills partent d
 
 **Test, sur un compte Claude neuf :**
 1. Écrire seulement « **hello** ». La skill doit accueillir, proposer son aide et demander où on en est. Aller ensuite jusqu'au numéro de projet.
-2. Envoyer un message flou, comme « on est un peu perdus ». Elle doit reprendre le fil et proposer une étape.
-3. Ouvrir une **nouvelle conversation**, donner le numéro et remplir le résultat.
-4. Corriger le gain **dans la fiche résultat** (Google Doc), puis utiliser le menu **Kickoff > Copier les données maintenant** dans le Google Sheet.
-5. Glisser une image, une vidéo et un son dans le dossier.
-6. Refaire le début **en anglais**.
-7. Refaire le début **sans Google**, pour voir le secours.
-8. Démarrer à **trois personnes au même moment**. Puis demander à Claude vingt ajouts d'affilée, depuis deux conversations à la fois.
+2. Donner un sujet très ambitieux, comme « Formaliser toute notre façon de développer ». Elle doit se lancer dessus, sans dire qu'il est trop gros ni proposer un morceau.
+3. Envoyer un message flou, comme « on est un peu perdus ». Elle doit reprendre le fil et proposer une étape.
+4. Ouvrir une **nouvelle conversation**, donner le numéro et remplir le résultat.
+5. Corriger le gain **dans la fiche résultat** (Google Doc), puis utiliser le menu **Kickoff > Copier les données maintenant** dans le Google Sheet.
+6. Glisser une image, une vidéo et un son dans le dossier.
+7. Refaire le début **en anglais**.
+8. Refaire le début **sans Google**, pour voir le secours.
+9. Démarrer à **trois personnes au même moment**. Puis demander à Claude vingt ajouts d'affilée, depuis deux conversations à la fois.
 
 **Réussi si :** « hello » suffit à démarrer (Claude choisit seul d'ouvrir une skill, rien ne l'y oblige : sinon, noter l'échec et écrire « Utilise la skill kickoff-atelier »), la skill ne demande jamais de vérifier l'enregistrement, chaque projet a sa ligne, son dossier et ses deux fiches, la correction arrive dans le Google Sheet, tous les numéros sont différents et aucune ligne ne manque, et le secours donne un texte à coller. Noter aussi combien de fois Claude demande une autorisation.
 

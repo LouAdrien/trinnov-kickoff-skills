@@ -15,7 +15,7 @@ Outil nécessaire : Google Sheets. Sans lui, travaille avec ce que l'animateur t
 ## 11 h 45 : du vote aux trois projets
 
 1. **Récupère les votes** : photo ou copie d'écran du board, ou dictée (« S012 : 5, S004 : 4… »). Fais confirmer les nombres lus sur une image.
-2. Lis les sujets de la table dans `Sujets`. Pour chaque sujet bien placé, vérifie le **critère principal : les données sont-elles disponibles et autorisées aujourd'hui ?** Ensuite : faisable en deux heures, et utile à plus d'une personne.
+2. Lis les sujets de la table dans `Sujets`. Pour chaque sujet bien placé, vérifie le **critère principal : les données sont-elles disponibles et autorisées aujourd'hui ?** Ensuite : utile à plus d'une personne. Un sujet très ambitieux est bienvenu : ne l'écarte pas et ne propose pas de le réduire.
 3. **Propose trois sujets**, avec une raison courte chacun, et le premier remplaçant. À égalité de votes, préfère celui dont les données sont prêtes. L'animateur décide.
 4. **Propose trois binômes ou trios** avec les personnes de `Participants` :
    - le porteur reste sur son sujet ;

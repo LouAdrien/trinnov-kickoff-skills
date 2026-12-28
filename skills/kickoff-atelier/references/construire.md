@@ -9,11 +9,11 @@
 | Une petite application à plusieurs, avec des données qui restent | **Lovable** | Si les comptes sont prêts |
 | Lire des fichiers du poste sans les envoyer ailleurs | **App locale** | Seulement avec un appui R&D déjà équipé |
 
-En cas d'hésitation, prends le plus simple des deux. On peut commencer par un artefact et décider du reste après le kickoff.
+Choisis selon ce que le binôme veut obtenir, pas selon la taille du sujet. En cas d'hésitation, commence par un artefact : on peut l'enrichir, ou changer ensuite.
 
 ## Skill Claude
 1. Fais d'abord le travail **une fois dans la conversation**, avec l'exemple réel. Corrige jusqu'à ce que le porteur dise « c'est ça ».
-2. Écris la skill à partir de ce qui a marché : quand l'utiliser, les étapes, le format de sortie, un exemple, ce qu'il ne faut pas faire. Une page suffit. Si l'outil de création de skills est là, utilise-le.
+2. Écris la skill à partir de ce qui a marché : quand l'utiliser, les étapes, le format de sortie, un exemple, ce qu'il ne faut pas faire. Si l'outil de création de skills est là, utilise-le.
 3. Donne le fichier à installer et explique le geste : personnaliser Claude, Skills, ajouter.
 4. Essaie dans une **nouvelle conversation**, avec un autre exemple : c'est le vrai test.
 
@@ -21,13 +21,13 @@ Un bon point d'arrêt pour 14 h 30 : le résultat est juste sur le premier exemp
 
 ## Artefact
 1. Décris l'écran en trois phrases : ce qu'on entre, ce qu'on voit, ce qu'on peut faire. Fais valider.
-2. Construis la version la plus simple avec l'exemple réel déjà dedans.
+2. Construis une première version qui marche de bout en bout, avec l'exemple réel déjà dedans. Ajoute ensuite tout le reste, dans l'ordre choisi par le binôme.
 3. Pour les chiffres : fais vérifier **un calcul à la main** par le porteur.
 4. Le lien de partage ne se crée qu'à la demande du binôme, limité à Trinnov.
 
 ## Lovable
 1. Vérifie que le compte marche **avant** de choisir cette piste.
-2. Écris avec eux une demande courte : pour qui, trois écrans au plus, les champs, des données **fictives**.
+2. Écris avec eux une demande courte : pour qui, les écrans, les champs, des données **fictives**.
 3. Copie cette demande dans Lovable. Ensuite, une modification à la fois.
 4. Pas de vraies données, pas de connexion à un outil de Trinnov.
 
@@ -39,6 +39,6 @@ Un bon point d'arrêt pour 14 h 30 : le résultat est juste sur le premier exemp
 
 ## Quand ça coince
 - **Résultat faux ou bancal :** montre un bon exemple plutôt qu'une explication de plus.
-- **Trop lent, trop gros :** garde un seul cas, un seul écran, un seul format.
+- **Ça avance lentement :** fais marcher un premier cas, montre-le, puis ajoute les autres. Garde le sujet entier.
 - **Donnée inaccessible :** exemple inventé, et une remontée « accès manquant ».
 - **Bloqué à 14 h 55 :** on fait tester l'idée avec un exemple préparé, et on note ce qui a bloqué. C'est un résultat.
